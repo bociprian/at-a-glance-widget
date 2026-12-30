@@ -84,6 +84,7 @@ class MainViewModel(context: Application) : AndroidViewModel(context) {
     val showWeather = Preferences.asLiveData(Preferences::showWeather)
     val weatherTempUnit = Preferences.asLiveData(Preferences::weatherTempUnit)
     val weatherRefreshPeriod = Preferences.asLiveData(Preferences::weatherRefreshPeriod)
+    val weatherOnSeparateLine = Preferences.asLiveData(Preferences::weatherOnSeparateLine)
 
     val weatherAppName = Preferences.asLiveData(Preferences::weatherAppName)
 
@@ -153,6 +154,7 @@ class MainViewModel(context: Application) : AndroidViewModel(context) {
         addSource(Preferences.asLiveData(Preferences::secondRowInformation)) { value = true }
 
         addSource(Preferences.asLiveData(Preferences::showWeather)) { value = true }
+        addSource(Preferences.asLiveData(Preferences::weatherOnSeparateLine)) { value = true }
         addSource(Preferences.asLiveData(Preferences::weatherTempUnit)) { value = true }
         addSource(Preferences.asLiveData(Preferences::weatherIconPack)) { value = true }
         addSource(Preferences.asLiveData(Preferences::customLocationLat)) { value = true }

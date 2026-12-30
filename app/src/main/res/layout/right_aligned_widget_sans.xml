@@ -131,6 +131,16 @@
                 android:scaleType="fitCenter"
                 android:layout_alignParentEnd="true"
                 android:id="@+id/bitmap_container"/>
+            <TextView
+                android:id="@+id/date_fallback"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:visibility="gone"
+                android:gravity="end"
+                android:maxLines="2"
+                android:ellipsize="end"
+                style="@style/AnotherWidget.Widget.Title" />
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -138,28 +148,58 @@
                 android:gravity="end"
                 android:layout_alignParentEnd="true"
                 android:orientation="vertical">
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:background="@color/errorColorText"
-                    android:layoutDirection="locale"
                     android:visibility="gone"
-                    android:gravity="end"
+                    android:layout_gravity="end"
                     android:layout_marginBottom="4dp"
                     android:id="@+id/first_line_rect">
-                    <ImageView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@color/colorAccent"
-                        android:id="@+id/date_rect"/>
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@color/colorNightDark"
+                        android:orientation="vertical"
+                        android:background="@color/errorColorText"
+                        android:layoutDirection="locale"
                         android:visibility="gone"
-                        android:id="@+id/weather_rect" />
-                </LinearLayout>
+                        android:gravity="end"
+                        android:layout_gravity="end"
+                        android:id="@+id/first_line_vertical_rect">
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/colorAccent"
+                            android:id="@+id/date_rect"/>
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/colorNightDark"
+                            android:visibility="gone"
+                            android:id="@+id/weather_rect" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:background="@color/errorColorText"
+                        android:layoutDirection="locale"
+                        android:visibility="gone"
+                        android:gravity="end"
+                        android:layout_gravity="end"
+                        android:id="@+id/first_line_horizontal_rect">
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/colorAccent"
+                            android:id="@+id/date_rect_horizontal"/>
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@color/colorNightDark"
+                            android:visibility="gone"
+                            android:id="@+id/weather_rect_horizontal" />
+                    </LinearLayout>
+                </FrameLayout>
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -237,6 +277,22 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+            <TextView
+                android:id="@+id/music_marquee_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:gravity="end"
+            android:paddingEnd="20dp"
+                android:singleLine="true"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:focusedByDefault="true"
+            android:text=""
+                style="@style/AnotherWidget.Widget.Subtitle" />
+            <requestFocus />
         </RelativeLayout>
     </LinearLayout>
 </RelativeLayout>

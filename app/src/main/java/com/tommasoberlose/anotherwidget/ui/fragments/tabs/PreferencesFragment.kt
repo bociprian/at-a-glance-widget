@@ -23,6 +23,7 @@ import com.tommasoberlose.anotherwidget.components.MaterialBottomSheetDialog
 import com.tommasoberlose.anotherwidget.databinding.FragmentPreferencesBinding
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.helpers.CalendarHelper
+import com.tommasoberlose.anotherwidget.helpers.WeatherHelper
 import com.tommasoberlose.anotherwidget.receivers.WeatherReceiver
 import com.tommasoberlose.anotherwidget.ui.activities.MainActivity
 import com.tommasoberlose.anotherwidget.ui.viewmodels.MainViewModel
@@ -134,6 +135,9 @@ class PreferencesFragment : Fragment() {
             Preferences.showWeather = enabled
             if (enabled) {
                 WeatherReceiver.setUpdates(requireContext())
+                viewLifecycleOwner.lifecycleScope.launch {
+                    WeatherHelper.updateWeather(requireContext())
+                }
             } else {
                 WeatherReceiver.removeUpdates(requireContext())
             }

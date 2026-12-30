@@ -25,7 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import me.everything.providers.android.calendar.CalendarProvider
+import de.derteufel.providers.android.calendar.CalendarProvider
 import org.greenrobot.eventbus.EventBus
 import java.util.*
 import kotlin.collections.ArrayList
@@ -92,6 +92,10 @@ class UpdateCalendarService : Service() {
                         if (data != null) {
                             val instances = data.list
                             for (instance in instances) {
+                                if (instance == null) {
+                                    continue
+                                }
+
                                 try {
                                     val e = provider.getEvent(instance.eventId)
                                     if (e != null && !e.deleted && instance.begin <= limit.timeInMillis && now.timeInMillis < instance.end && !CalendarHelper.getFilteredCalendarIdList()
@@ -135,7 +139,8 @@ class UpdateCalendarService : Service() {
                                                 calendarID = e.calendarId.toInt(),
                                                 allDay = isAllDay,
                                                 address = e.eventLocation ?: "",
-                                                selfAttendeeStatus = e.selfAttendeeStatus.toInt(),
+                                                selfAttendeeStatus = e.selfAttendeeStatus?.toInt()
+                                                    ?: -1,
                                                 availability = e.availability
                                             )
                                         )
@@ -156,7 +161,10 @@ class UpdateCalendarService : Service() {
                             eventRepository.saveEvents(
                                 sortedEvents
                             )
-                            eventRepository.saveNextEventData(filteredEventList.first())
+                            val selectedEvent = filteredEventList.firstOrNull {
+                                it.eventID == Preferences.nextEventId
+                            } ?: filteredEventList.first()
+                            eventRepository.saveNextEventData(selectedEvent)
                         }
                     } catch (ignored: java.lang.Exception) {
 

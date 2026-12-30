@@ -9,6 +9,9 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object DateHelper {
+    /** Return the date shown for an all-day event: its start date if upcoming, otherwise today. */
+    fun getAllDayEventDisplayTimestamp(nowMillis: Long, startMillis: Long): Long = maxOf(nowMillis, startMillis)
+
     fun getDateText(context: Context, date: Calendar): String {
         return if (Preferences.dateFormat != "") {
             val text = try {
@@ -17,7 +20,7 @@ object DateHelper {
                 getDefaultDateText(context, date)
             }
             when {
-                Preferences.isDateUppercase -> text.toUpperCase(Locale.getDefault())
+                Preferences.isDateUppercase -> text.uppercase(Locale.getDefault())
                 Preferences.isDateCapitalize -> text.getCapWordString()
                 else -> text
             }
@@ -29,7 +32,7 @@ object DateHelper {
                 DateUtils.formatDateTime(context, date.timeInMillis, flags)
             )
             when {
-                Preferences.isDateUppercase -> text.toUpperCase(Locale.getDefault())
+                Preferences.isDateUppercase -> text.uppercase(Locale.getDefault())
                 Preferences.isDateCapitalize -> text.getCapWordString()
                 else -> text
             }

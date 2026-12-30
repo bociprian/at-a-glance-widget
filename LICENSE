@@ -19,3 +19,37 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Fork-derived feature notes
+--------------------------
+This project retains the MIT-licensed upstream Another Widget source and also
+tracks the following public forks. Fork-specific code is not automatically
+included merely because a fork is listed here. The notes below identify the
+source of features or ideas that have actually been adapted in this checkout;
+other forks are currently research/build references only.
+
+- azuo/another-widget (MIT; branch `patch`): adapted the all-day event display
+  date behavior for year-boundary correctness (commit 1667d9c) and the behavior
+  of retaining the selected upcoming event across calendar refreshes when it
+  still exists (commit b95a9e8). These behaviors were implemented in this
+  checkout's existing code structure; the fork's Room migration and unrelated
+  changes were not copied.
+  https://github.com/azuo/another-widget/commit/1667d9c22c6dd28f695ff652be5e38c0f8192209
+  https://github.com/azuo/another-widget/commit/b95a9e8e7ff261c29bc34b3fcf9369a03246e0d4
+- validcube/another-another-widget (MIT): no code/features adopted yet; used
+  only as a dependency/toolchain reference.
+  https://github.com/validcube/another-another-widget
+- DerTeufel/another-widget (MIT): its source-based SlimAdapter and calendar
+  provider compatibility implementations were selectively adapted so the app no
+  longer depends on abandoned artifacts for those libraries; modern dependency
+  coordinates and versions were also used as references.
+  https://github.com/DerTeufel/another-widget
+  Source reference: commit fbe8dabc2f6ec9e2b4dd9edb190156515d7ac89c.
+- MOMENTXiu/another-widget-modify (MIT): no code/features adopted yet; its
+  modernization architecture and tests are being evaluated as references.
+  https://github.com/MOMENTXiu/another-widget-modify
+
+All source from these repositories is subject to its respective included MIT
+license and copyright notice. The upstream copyright and MIT terms above remain
+in effect for the inherited project code.

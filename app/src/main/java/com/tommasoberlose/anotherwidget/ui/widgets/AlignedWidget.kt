@@ -38,6 +38,23 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
+    private var subLineMarqueeText: String? = null
+    private var subLineMarqueeColor: Int = Color.TRANSPARENT
+
+    private fun applySubLineMarquee(views: RemoteViews, clickIntent: PendingIntent? = null) {
+        val text = subLineMarqueeText ?: return
+        views.setTextViewText(R.id.music_marquee_text, text)
+        views.setTextColor(R.id.music_marquee_text, subLineMarqueeColor)
+        views.setTextViewTextSize(R.id.music_marquee_text, TypedValue.COMPLEX_UNIT_SP, Preferences.textSecondSize)
+        views.setViewVisibility(R.id.music_marquee_text, View.VISIBLE)
+        clickIntent?.let { views.setOnClickPendingIntent(R.id.music_marquee_text, it) }
+    }
+
+    private fun captureSubLineForMarquee(textView: TextView) {
+        val text = textView.text?.toString()?.replace('\n', ' ')?.replace('\r', ' ')?.trim().orEmpty()
+        if (text.length > 28) subLineMarqueeText = text
+    }
+
     fun generateWidget(appWidgetId: Int, w: Int, typeface: Typeface? = null): RemoteViews? {
 
         var views = RemoteViews(context.packageName, if (!rightAligned) R.layout.left_aligned_widget_sans else R.layout.right_aligned_widget_sans)
@@ -54,7 +71,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                 "setImageAlpha",
                 ColorHelper.getBackgroundAlpha(context.isDarkTheme())
             )
-            val refreshIntent = PendingIntent.getActivity(
+            val refreshIntent = PendingIntent.getBroadcast(
                 context,
                 appWidgetId,
                 IntentHelper.getWidgetUpdateIntent(context),
@@ -73,9 +90,14 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
         try {
             val generatedBinding = generateWidgetView(typeface) ?: return null
 
-            views.setImageViewBitmap(
-                R.id.bitmap_container,
-                BitmapHelper.getBitmapFromView(generatedBinding.root, width = w)
+            val contentBitmap = BitmapHelper.getBitmapFromView(generatedBinding.root, width = w)
+            val hasVisibleContent = BitmapHelper.hasVisiblePixels(contentBitmap)
+            views.setImageViewBitmap(R.id.bitmap_container, contentBitmap)
+            WidgetHelper.setDateFallback(
+                context,
+                views,
+                generatedBinding.date.text,
+                visible = !hasVisibleContent
             )
             views = updateGridView(generatedBinding, views, appWidgetId)
         } catch (ex: Exception) {
@@ -93,20 +115,22 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
             val eventsCount = eventRepository.getEventsCount()
             eventRepository.close()
 
+            WidgetHelper.configureWeatherHitTargets(views)
+
             // Weather
             if (Preferences.showWeather && Preferences.weatherIcon != "") {
-                views.setViewVisibility(R.id.weather_rect, View.VISIBLE)
+                WidgetHelper.setWeatherHitTargetVisibility(views, true)
                 views.setViewVisibility(R.id.weather_sub_line, View.GONE)
 
                 val i = Intent(context, WidgetClickListenerReceiver::class.java)
                 i.action = Actions.ACTION_OPEN_WEATHER_INTENT
                 val weatherPIntent = PendingIntent.getBroadcast(context, widgetID, i, 0)
 
-                views.setOnClickPendingIntent(R.id.weather_rect, weatherPIntent)
+                WidgetHelper.setWeatherHitTargetClick(views, weatherPIntent)
                 views.setOnClickPendingIntent(R.id.weather_sub_line_rect, weatherPIntent)
 
-                views.setImageViewBitmap(
-                    R.id.weather_rect,
+                WidgetHelper.setWeatherHitTargetBitmap(
+                    views,
                     BitmapHelper.getBitmapFromView(bindingView.weatherDateLine, draw = false, width = bindingView.weatherDateLine.width, height = bindingView.weatherDateLine.height)
                 )
 
@@ -115,14 +139,14 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                     BitmapHelper.getBitmapFromView(bindingView.weatherSubLine, draw = false, width = bindingView.weatherSubLine.width, height = bindingView.weatherSubLine.height)
                 )
             } else {
-                views.setViewVisibility(R.id.weather_rect, View.GONE)
+                WidgetHelper.setWeatherHitTargetVisibility(views, false)
                 views.setViewVisibility(R.id.weather_sub_line, View.GONE)
             }
 
 
             // Calendar
-            views.setImageViewBitmap(
-                R.id.date_rect,
+            WidgetHelper.setDateHitTargetBitmap(
+                views,
                 BitmapHelper.getBitmapFromView(bindingView.date, draw = false, width = bindingView.date.width, height = bindingView.date.height)
             )
 
@@ -132,7 +156,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                 IntentHelper.getCalendarIntent(context),
                 PendingIntent.FLAG_UPDATE_CURRENT
             )
-            views.setOnClickPendingIntent(R.id.date_rect, calPIntent)
+            WidgetHelper.setDateHitTargetClick(views, calPIntent)
             views.setViewVisibility(R.id.first_line_rect, View.VISIBLE)
 
             val nextAlarm = AlarmHelper.getNextAlarm(context)
@@ -258,6 +282,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                     PendingIntent.FLAG_UPDATE_CURRENT
                                 )
                                 views.setOnClickPendingIntent(R.id.sub_line_rect, musicIntent)
+                                applySubLineMarquee(views, musicIntent)
                                 showSomething = true
                                 break@loop
                             }
@@ -293,6 +318,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                         }
                         Constants.GlanceProviderId.CUSTOM_INFO -> {
                             if (Preferences.customNotes.isNotEmpty()) {
+                                applySubLineMarquee(views)
                                 break@loop
                             }
                         }
@@ -329,6 +355,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                         R.id.sub_line_rect,
                                         notificationIntent
                                     )
+                                    applySubLineMarquee(views, notificationIntent)
                                     showSomething = true
                                     break@loop
                                 } catch (ex: Exception) {}
@@ -336,6 +363,19 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                         }
                         Constants.GlanceProviderId.GREETINGS -> {
                             if (Preferences.showGreetings && GreetingsHelper.showGreetings() && GreetingsHelper.getRandomString(context).isNotBlank()) {
+                                showSomething = true
+                                break@loop
+                            }
+                        }
+                        Constants.GlanceProviderId.WEATHER_ALERT -> {
+                            if (Preferences.showWeatherAlerts && Preferences.showWeather && Preferences.weatherPrecipitationType.isNotBlank()) {
+                                val weatherIntent = PendingIntent.getActivity(
+                                    context,
+                                    widgetID,
+                                    IntentHelper.getWeatherIntent(context),
+                                    PendingIntent.FLAG_UPDATE_CURRENT
+                                )
+                                views.setOnClickPendingIntent(R.id.sub_line_rect, weatherIntent)
                                 showSomething = true
                                 break@loop
                             }
@@ -357,6 +397,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                     R.id.sub_line_rect,
                                     pIntentDetail
                                 )
+                                applySubLineMarquee(views, pIntentDetail)
                                 showSomething = true
                                 break@loop
                             }
@@ -367,7 +408,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
 
                 if (showSomething) {
                     views.setViewVisibility(R.id.first_line_rect, View.VISIBLE)
-                    views.setViewVisibility(R.id.weather_rect, View.VISIBLE)
+                    WidgetHelper.setWeatherHitTargetVisibility(views, true)
                     views.setViewVisibility(R.id.sub_line_rect, View.VISIBLE)
 
                     views.setViewVisibility(R.id.calendar_layout_rect, View.GONE)
@@ -380,7 +421,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                 }
             } else {
                 views.setViewVisibility(R.id.first_line_rect, View.VISIBLE)
-                views.setViewVisibility(R.id.weather_rect, View.VISIBLE)
+                WidgetHelper.setWeatherHitTargetVisibility(views, true)
 
                 views.setViewVisibility(R.id.calendar_layout_rect, View.GONE)
                 views.setViewVisibility(R.id.sub_line_rect, View.GONE)
@@ -407,6 +448,8 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
 
     // Generates the widget bitmap from the view
     fun generateWidgetView(typeface: Typeface? = null): LeftAlignedWidgetBinding? {
+        subLineMarqueeText = null
+        subLineMarqueeColor = Color.TRANSPARENT
         try {
             val eventRepository = EventRepository(context)
             val nextEvent = eventRepository.getNextEvent()
@@ -414,6 +457,13 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
             eventRepository.close()
 
             val bindingView = LeftAlignedWidgetBinding.inflate(LayoutInflater.from(context))
+            WidgetHelper.configureWeatherPosition(
+                context,
+                bindingView.dateLayout,
+                bindingView.date,
+                bindingView.weatherDateLine,
+                aligned = true
+            )
 
             bindingView.loader.isVisible = false
 
@@ -485,13 +535,13 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                             now.timeInMillis,
                             nextEvent.startDate
                         )
-                            .toLowerCase(Locale.getDefault())
+                            .lowercase(Locale.getDefault())
                     } else {
                         SettingsStringHelper.getAllDayEventDifferenceText(
                             context,
                             now.timeInMillis,
                             nextEvent.startDate
-                        ).toLowerCase(Locale.getDefault())
+                        ).lowercase(Locale.getDefault())
                     }
                     bindingView.nextEventDifferenceTime.text = diffTime
 
@@ -567,15 +617,11 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                             DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_ABBREV_MONTH
                         val start = Calendar.getInstance().apply { timeInMillis = nextEvent.startDate }
 
-                        bindingView.subLineText.text = if (now.get(Calendar.DAY_OF_YEAR) == start.get(
-                                Calendar.DAY_OF_YEAR)) {
-                            DateUtils.formatDateTime(context, nextEvent.startDate, flags)
-                        } else if (now.get(Calendar.DAY_OF_YEAR) > start.get(Calendar.DAY_OF_YEAR) || now.get(
-                                Calendar.YEAR) > start.get(Calendar.YEAR)) {
-                            DateUtils.formatDateTime(context, now.timeInMillis, flags)
-                        } else {
-                            DateUtils.formatDateTime(context, nextEvent.startDate, flags)
-                        }
+                        val displayDate = DateHelper.getAllDayEventDisplayTimestamp(
+                            now.timeInMillis,
+                            start.timeInMillis
+                        )
+                        bindingView.subLineText.text = DateUtils.formatDateTime(context, displayDate, flags)
                     }
                 }
 
@@ -602,7 +648,9 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                         R.drawable.round_music_note_24
                                     )
                                 )
-                                bindingView.subLineText.text = MediaPlayerHelper.getMediaInfo()
+                                val mediaInfo = MediaPlayerHelper.getMediaInfo()
+                                bindingView.subLineText.text = mediaInfo
+                                captureSubLineForMarquee(bindingView.subLineText)
                                 showSomething = true
                                 break@loop
                             }
@@ -648,6 +696,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                 bindingView.subLineIcon.isVisible = false
                                 bindingView.subLineText.text = Preferences.customNotes
                                 bindingView.subLineText.maxLines = 2
+                                captureSubLineForMarquee(bindingView.subLineText)
                                 showSomething = true
                                 break@loop
                             }
@@ -676,6 +725,7 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                         bindingView.subLineIcon.isVisible = false
                                     }
                                     bindingView.subLineText.text = Preferences.lastNotificationTitle
+                                    captureSubLineForMarquee(bindingView.subLineText)
                                     showSomething = true
                                     break@loop
                                 } catch (ex: Exception) {}
@@ -691,6 +741,20 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                 break@loop
                             }
                         }
+                        Constants.GlanceProviderId.WEATHER_ALERT -> {
+                            if (Preferences.showWeatherAlerts && Preferences.showWeather && Preferences.weatherPrecipitationType.isNotBlank()) {
+                                bindingView.subLineIcon.isVisible = true
+                                bindingView.subLineIcon.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.round_cloud_queue))
+                                bindingView.subLineText.text = WeatherAlertHelper.getAlertText(
+                                    context,
+                                    Preferences.weatherPrecipitationType,
+                                    Preferences.weatherPrecipitationMinutes
+                                )
+                                captureSubLineForMarquee(bindingView.subLineText)
+                                showSomething = true
+                                break@loop
+                            }
+                        }
                         Constants.GlanceProviderId.EVENTS -> {
                             if (Preferences.showEventsAsGlanceProvider && Preferences.showEvents && context.checkGrantedPermission(
                                     Manifest.permission.READ_CALENDAR) && nextEvent != null) {
@@ -701,15 +765,16 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                                             now.timeInMillis,
                                             nextEvent.startDate
                                         )
-                                            .toLowerCase(Locale.getDefault())
+                                            .lowercase(Locale.getDefault())
                                     } else {
                                         SettingsStringHelper.getAllDayEventDifferenceText(
                                             context,
                                             now.timeInMillis,
                                             nextEvent.startDate
-                                        ).toLowerCase(Locale.getDefault())
+                                        ).lowercase(Locale.getDefault())
                                     }
                                 } else "").trimEnd()
+                                captureSubLineForMarquee(bindingView.subLineText)
                                 bindingView.subLineIcon.isVisible = true
                                 bindingView.subLineIcon.setImageDrawable(
                                     ContextCompat.getDrawable(
@@ -927,6 +992,13 @@ class AlignedWidget(val context: Context, val rightAligned: Boolean = false) {
                 bindingView.dateLayout.gravity = Gravity.END
                 bindingView.calendarLayout.gravity = Gravity.END or Gravity.CENTER_VERTICAL
                 bindingView.subLineContainer.gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            }
+
+            subLineMarqueeText?.let {
+                subLineMarqueeColor = bindingView.subLineText.currentTextColor
+                // Render selected long-form glance text natively so Android scrolls it locally;
+                // never animate by repeatedly redrawing the full bitmap RemoteViews.
+                bindingView.subLineText.alpha = 0f
             }
 
             return bindingView

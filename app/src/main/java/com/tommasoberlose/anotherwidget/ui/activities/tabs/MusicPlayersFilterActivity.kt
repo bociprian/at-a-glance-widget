@@ -16,9 +16,10 @@ import com.tommasoberlose.anotherwidget.databinding.ActivityMusicPlayersFilterBi
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.helpers.MediaPlayerHelper
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.MusicPlayersFilterViewModel
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
-
 
 class MusicPlayersFilterActivity : AppCompatActivity() {
 
@@ -33,39 +34,44 @@ class MusicPlayersFilterActivity : AppCompatActivity() {
         binding = ActivityMusicPlayersFilterBinding.inflate(layoutInflater)
 
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
-        adapter
-            .register<ResolveInfo>(R.layout.application_info_layout) { item, injector ->
-                injector
-                    .text(R.id.text, item.loadLabel(viewModel.pm))
-                    .with<ImageView>(R.id.icon) {
-                        Glide
-                            .with(this)
-                            .load(item.loadIcon(viewModel.pm))
+
+        // Explicitly implementing the SlimInjector for ResolveInfo
+        adapter.register<ResolveInfo>(R.layout.application_info_layout, object :
+            SlimInjector<ResolveInfo?> {
+            override fun onInject(data: ResolveInfo?, injector: IViewInjector<*>?) {
+                val item = data ?: return
+                val context = this@MusicPlayersFilterActivity
+                val pm = viewModel.pm
+
+                injector?.text(R.id.text, item.loadLabel(pm))
+                    ?.with<ImageView>(R.id.icon, IViewInjector.Action { view ->
+                        // Glide must use the Activity context, not the 'this' of the injector
+                        Glide.with(context)
+                            .load(item.loadIcon(pm))
                             .centerCrop()
-                            .into(it)
-                    }
-                    .visible(R.id.checkBox)
-                    .clicked(R.id.item) {
+                            .into(view!!)
+                    })
+                    ?.visible(R.id.checkBox)
+                    ?.clicked(R.id.item) {
                         toggleApp(item)
-                        adapter.notifyItemRangeChanged(0, adapter.data.size)
+                        // adapter.data is nullable, so we use safe calls
+                        adapter.notifyItemRangeChanged(0, adapter.data?.size ?: 0)
                     }
-                    .clicked(R.id.checkBox) {
+                    ?.clicked(R.id.checkBox) {
                         toggleApp(item)
-                        adapter.notifyItemRangeChanged(0, adapter.data.size)
+                        adapter.notifyItemRangeChanged(0, adapter.data?.size ?: 0)
                     }
-                    .checked(R.id.checkBox, MediaPlayerHelper.isMusicPlayerAccepted(item.activityInfo.packageName))
+                    ?.checked(R.id.checkBox, MediaPlayerHelper.isMusicPlayerAccepted(item.activityInfo.packageName))
             }
-            .attachTo(binding.listView)
+        }).attachTo(binding.listView)
 
         setupListener()
         subscribeUi(binding, viewModel)
 
         binding.search.requestFocus()
-
         setContentView(binding.root)
     }
 
@@ -117,7 +123,7 @@ class MusicPlayersFilterActivity : AppCompatActivity() {
 
 
                 withContext(Dispatchers.Main) {
-                    adapter.updateData(filteredList)
+                    adapter.updateData(filteredList.toMutableList())
                     binding.loader.visibility = View.INVISIBLE
                 }
             }

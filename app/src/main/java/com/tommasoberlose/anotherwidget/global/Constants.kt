@@ -31,7 +31,8 @@ object Constants {
         GOOGLE_FIT_STEPS("GOOGLE_FIT_STEPS"),
         NOTIFICATIONS("NOTIFICATIONS"),
         GREETINGS("GREETINGS"),
-        EVENTS("EVENTS");
+        EVENTS("EVENTS"),
+        WEATHER_ALERT("WEATHER_ALERT");
 
         companion object {
             private val map = GlanceProviderId.values().associateBy(GlanceProviderId::id)
@@ -52,7 +53,9 @@ object Constants {
         HERE(3),
         ACCUWEATHER(4),
         WEATHER_GOV(5),
-        YR(6);
+        YR(6),
+        OPEN_METEO(7),
+        BRIGHT_SKY(8);
 
         companion object {
             private val map = WeatherProvider.values().associateBy(WeatherProvider::rawValue)
@@ -78,7 +81,9 @@ object Constants {
         DEFAULT(0),
         MINIMAL(1),
         COOL(2),
-        GOOGLE_NEWS(3)
+        GOOGLE_NEWS(3),
+        WHITE_OUTLINE(4),
+        COLOR_OUTLINE(5)
     }
 
     enum class WidgetAlign(val rawValue: Int) {

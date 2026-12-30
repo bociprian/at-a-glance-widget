@@ -90,6 +90,12 @@ object GlanceProviderHelper {
                     R.drawable.round_event_note_24
                 )
             }
+            Constants.GlanceProviderId.WEATHER_ALERT -> {
+                GlanceProvider(providerId.id,
+                    context.getString(R.string.settings_weather_alert_title),
+                    R.drawable.round_cloud_queue
+                )
+            }
         }
     }
 
@@ -110,6 +116,7 @@ object GlanceProviderHelper {
                 (Preferences.customNotes.isNotEmpty()) ||
                 (Preferences.showDailySteps && Preferences.googleFitSteps > 0) ||
                 (Preferences.showGreetings && GreetingsHelper.showGreetings()) ||
+                (Preferences.showWeatherAlerts && Preferences.showWeather && Preferences.weatherPrecipitationType.isNotBlank()) ||
                         (Preferences.showEventsAsGlanceProvider && Preferences.showEvents && context.checkGrantedPermission(
                             Manifest.permission.READ_CALENDAR) && eventRepository.getNextEvent() != null)
             )

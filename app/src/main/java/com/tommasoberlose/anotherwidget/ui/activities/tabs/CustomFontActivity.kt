@@ -28,9 +28,11 @@ import com.tommasoberlose.anotherwidget.global.Constants
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.helpers.SettingsStringHelper
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.CustomFontViewModel
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.diff.DefaultDiffCallback
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
-import net.idik.lib.slimadapter.diff.DefaultDiffCallback
 
 
 class CustomFontActivity : AppCompatActivity() {
@@ -46,104 +48,101 @@ class CustomFontActivity : AppCompatActivity() {
         binding = ActivityCustomFontBinding.inflate(layoutInflater)
 
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
+
+        // DiffCallback Setup
         adapter.enableDiff(object: DefaultDiffCallback() {
             override fun areItemsTheSame(oldItem: Any?, newItem: Any?): Boolean {
                 return oldItem is Font && newItem is Font && oldItem.fontFamily == newItem.fontFamily
             }
-
             override fun areContentsTheSame(oldItem: Any?, newItem: Any?): Boolean {
                 return oldItem is Font && newItem is Font && oldItem.fontFamily == newItem.fontFamily
             }
         })
+
         adapter
-            .register<String>(R.layout.list_item) { item, injector ->
-                injector
-                    .text(R.id.text, item)
-                    .with<TextView>(R.id.text) {
-                        val googleSans: Typeface = when (Preferences.customFontVariant) {
-                            "100" -> Typeface.createFromAsset(this.assets, "fonts/google_sans_thin.ttf")
-                            "200" -> Typeface.createFromAsset(this.assets, "fonts/google_sans_light.ttf")
-                            "500" -> Typeface.createFromAsset(this.assets, "fonts/google_sans_medium.ttf")
-                            "700" -> Typeface.createFromAsset(this.assets, "fonts/google_sans_bold.ttf")
-                            "800" -> Typeface.createFromAsset(this.assets, "fonts/google_sans_black.ttf")
-                            else -> Typeface.createFromAsset(this.assets, "fonts/google_sans_regular.ttf")
-                        }
-                        it.typeface = googleSans
-                    }
+            // 1. Registration for "Google Sans" (String items)
+            .register<String>(R.layout.list_item, object : SlimInjector<String?> {
+                override fun onInject(data: String?, injector: IViewInjector<*>?) {
+                    val item = data ?: return
+                    val context = this@CustomFontActivity
 
-                injector.clicked(R.id.text) {
-                    val dialog = BottomSheetMenu<String>(this, header = item)
-                    listOf("100", "200", "regular", "500", "700", "800").forEachIndexed { _, s ->
-                        dialog.addItem(SettingsStringHelper.getVariantLabel(this, s), s)
-                    }
-                    dialog.addOnSelectItemListener { value ->
-                        saveGoogleSansFont(value)
-                    }.show()
-                }
-            }
-            .register<Font>(R.layout.list_item) { item, injector ->
-                injector
-                    .text(R.id.text, item.fontFamily)
-                    .with<TextView>(R.id.text) {
-                        val request = FontRequest(
-                            "com.google.android.gms.fonts",
-                            "com.google.android.gms",
-                            item.queryString,
-                            R.array.com_google_android_gms_fonts_certs
-                        )
-
-
-                        val callback = object : FontsContractCompat.FontRequestCallback() {
-                            override fun onTypefaceRetrieved(typeface: Typeface) {
-                                it.typeface = typeface
-                                it.isVisible = true
-
-                                it.measure(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.WRAP_CONTENT
-                                )
+                    injector?.text(R.id.text, item)
+                        ?.with<TextView>(R.id.text, IViewInjector.Action { textView ->
+                            val fontPath = when (Preferences.customFontVariant) {
+                                "100" -> "fonts/google_sans_thin.ttf"
+                                "200" -> "fonts/google_sans_light.ttf"
+                                "500" -> "fonts/google_sans_medium.ttf"
+                                "700" -> "fonts/google_sans_bold.ttf"
+                                "800" -> "fonts/google_sans_black.ttf"
+                                else -> "fonts/google_sans_regular.ttf"
                             }
+                            textView?.typeface = Typeface.createFromAsset(context.assets, fontPath)
+                        })
+                        ?.clicked(R.id.text) {
+                            val dialog = BottomSheetMenu<String>(context, header = item)
+                            listOf("100", "200", "regular", "500", "700", "800").forEach { s ->
+                                dialog.addItem(SettingsStringHelper.getVariantLabel(context, s), s)
+                            }
+                            dialog.addOnSelectItemListener { value ->
+                                saveGoogleSansFont(value)
+                            }.show()
+                        }
+                }
+            })
+            // 2. Registration for Google Fonts (Font items)
+            .register<Font>(R.layout.list_item, object : SlimInjector<Font?> {
+                override fun onInject(data: Font?, injector: IViewInjector<*>?) {
+                    val item = data ?: return
+                    val context = this@CustomFontActivity
 
-                            override fun onTypefaceRequestFailed(reason: Int) {
-                                it.isVisible = false
-                                it.layoutParams = it.layoutParams.apply {
-                                    height = 0
+                    injector?.text(R.id.text, item.fontFamily)
+                        ?.with<TextView>(R.id.text, IViewInjector.Action { textView ->
+                            val request = FontRequest(
+                                "com.google.android.gms.fonts",
+                                "com.google.android.gms",
+                                item.queryString,
+                                R.array.com_google_android_gms_fonts_certs
+                            )
+
+                            val callback = object : FontsContractCompat.FontRequestCallback() {
+                                override fun onTypefaceRetrieved(typeface: Typeface) {
+                                    // Important: Check if the current view still matches the intended data
+                                    textView?.typeface = typeface
+                                    textView?.isVisible = true
+                                }
+
+                                override fun onTypefaceRequestFailed(reason: Int) {
+                                    textView?.isVisible = false
                                 }
                             }
-                        }
 
-                        val handlerThread = HandlerThread(item.fontFamily)
-                        handlerThread.start()
-                        val mHandler = Handler(handlerThread.looper)
-                        FontsContractCompat.requestFont(this, request, callback, mHandler)
-                    }
-
-                injector.clicked(R.id.text) {
-                    val dialog = BottomSheetMenu<Int>(this, header = item.fontFamily)
-                    if (item.fontVariants.isEmpty()) {
-                        dialog.addItem(SettingsStringHelper.getVariantLabel(this, "regular"), -1)
-                    } else {
-                        item.fontVariants
-                            .forEachIndexed { index, s ->
-                                dialog.addItem(SettingsStringHelper.getVariantLabel(this, s), index)
+                            val handlerThread = HandlerThread(item.fontFamily)
+                            handlerThread.start()
+                            FontsContractCompat.requestFont(context, request, callback, Handler(handlerThread.looper))
+                        })
+                        ?.clicked(R.id.text) {
+                            val dialog = BottomSheetMenu<Int>(context, header = item.fontFamily)
+                            if (item.fontVariants.isEmpty()) {
+                                dialog.addItem(SettingsStringHelper.getVariantLabel(context, "regular"), -1)
+                            } else {
+                                item.fontVariants.forEachIndexed { index, s ->
+                                    dialog.addItem(SettingsStringHelper.getVariantLabel(context, s), index)
+                                }
                             }
-                    }
-                    dialog.addOnSelectItemListener { value ->
-                        saveFont(item, value)
-                    }.show()
+                            dialog.addOnSelectItemListener { value ->
+                                saveFont(item, value)
+                            }.show()
+                        }
                 }
-            }
+            })
             .attachTo(binding.listView)
 
         setupListener()
         subscribeUi(binding, viewModel)
-
         binding.search.requestFocus()
-
         setContentView(binding.root)
     }
 
@@ -201,7 +200,7 @@ class CustomFontActivity : AppCompatActivity() {
                     }
                 }
                 withContext(Dispatchers.Main) {
-                    adapter.updateData(filteredList)
+                    adapter.updateData(filteredList.toMutableList())
                     binding.loader.visibility = View.INVISIBLE
                 }
             }

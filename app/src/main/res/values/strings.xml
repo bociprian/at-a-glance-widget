@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Another Widget</string>
+    <string name="app_name" translatable="false">At A Glance Widget</string>
     <string name="add_widget">Add Widget</string>
 
     <!-- Display -->
@@ -116,12 +116,25 @@
 
     <!-- Weather -->
     <string name="settings_weather_title">Weather</string>
+    <string name="settings_weather_alert_title">Rain and snow alerts</string>
+    <string name="settings_weather_alert_subtitle">Show when rain or snow is forecast in the next 6 hours. Uses your weather location and Open-Meteo forecast data (CC BY 4.0).</string>
+    <string name="weather_alert_rain">Rain</string>
+    <string name="weather_alert_snow">Snow</string>
+    <string name="weather_alert_mixed">Rain and snow</string>
+    <string name="weather_alert_now">%1$s now</string>
+    <string name="weather_alert_in_minutes">%1$s in %2$d min</string>
+    <string name="weather_alert_in_hours">%1$s in %2$d hr</string>
+    <string name="weather_alert_in_hours_minutes">%1$s in %2$d hr %3$d min</string>
     <string name="title_permission_location">Show the weather</string>
     <string name="description_permission_location">Grant access to your location\nto view weather in your widget.</string>
     <string name="settings_unit_title">Unit of measure</string>
+    <string name="weather_unit_auto">Automatic (system region)</string>
     <string name="fahrenheit" translatable="false">°F - Fahrenheit</string>
     <string name="celsius" translatable="false">°C - Celsius</string>
     <string name="settings_weather_refresh_period_title">Refresh frequency</string>
+    <string name="settings_weather_position_title">Weather position</string>
+    <string name="settings_weather_position_inline">Same line as date</string>
+    <string name="settings_weather_position_below">New line below date</string>
     <string name="settings_weather_refresh_period_subtitle_0">30 minutes</string>
     <string name="settings_weather_refresh_period_subtitle_1">1 hour</string>
     <string name="settings_weather_refresh_period_subtitle_2">3 hours</string>
@@ -141,6 +154,9 @@
     <string name="weather_warning">Google Awareness API is now deprecated. It is now required to have an API key from a third-party provider to show weather in the widget.</string>
     <string name="settings_weather_icon_pack_title">Icon pack</string>
     <string name="settings_weather_icon_pack_default">Icon pack %d</string>
+    <string name="weather_icon_pack_google_news">Google News</string>
+    <string name="weather_icon_pack_white_outline">Icon pack 4</string>
+    <string name="weather_icon_pack_color_outline">Icon pack 5</string>
     <string name="background_location_warning">When Geolocation is selected, we collect location data to update the weather information even when the app is closed or not in use.\nWe will not use these data otherwise.</string>
     <string name="settings_weather_provider_api">Weather provider</string>
 
@@ -151,6 +167,8 @@
     <string name="settings_weather_provider_accuweather" translatable="false">AccuWeather.com</string>
     <string name="settings_weather_provider_weather_gov" translatable="false">Weather.gov (USA)\nby National Weather Services</string>
     <string name="settings_weather_provider_yr" translatable="false">YR.no/Met.no\nby Meteorologisk Institutt</string>
+    <string name="settings_weather_provider_open_meteo" translatable="false">Open-Meteo</string>
+    <string name="settings_weather_provider_bright_sky" translatable="false">Bright Sky (DWD)</string>
 
     <string name="weather_provider_info_open_weather_title">This weather provider needs\nan API key to work correctly.</string>
     <string name="weather_provider_info_weatherbit_title">This weather provider needs\nan API key to work correctly.</string>
@@ -158,7 +176,9 @@
     <string name="weather_provider_info_here_title">This weather provider needs\nan API key to work correctly.</string>
     <string name="weather_provider_info_accuweather_title">This weather provider needs\nan API key to work correctly.</string>
     <string name="weather_provider_info_weather_gov_title">This weather provider only works\nfor locations inside the USA.</string>
-    <string name="weather_provider_info_yr_title">This weather provider only allows\nCelsius temperature unit.</string>
+    <string name="weather_provider_info_yr_title">MET Norway provides temperatures in Celsius; the app converts them to your selected unit.</string>
+    <string name="weather_provider_info_open_meteo_title">No account or API key is needed for non-commercial use.</string>
+    <string name="weather_provider_info_bright_sky_title">Free forecasts, no account or API key required.</string>
 
     <string name="weather_provider_info_open_weather_subtitle">Open the provider website, create a personal account and copy the default key here.</string>
     <string name="weather_provider_info_weatherbit_subtitle">Open the provider website, create a personal account and copy the default key here.</string>
@@ -166,7 +186,9 @@
     <string name="weather_provider_info_here_subtitle">Open the provider website, create a personal account and copy the default key here.</string>
     <string name="weather_provider_info_accuweather_subtitle">Open the provider website, create a personal account and copy the default key here.</string>
     <string name="weather_provider_info_weather_gov_subtitle">\n</string>
-    <string name="weather_provider_info_yr_subtitle">\n</string>
+    <string name="weather_provider_info_yr_subtitle">MET Norway requires identical location forecasts to be cached for at least 3 hours outside the Nordic region (30 minutes within the Nordic region). This app conservatively waits 3 hours between requests for the same location. Data use is subject to MET Norway terms.</string>
+    <string name="weather_provider_info_open_meteo_subtitle">Forecast data by Open-Meteo. Please credit Open-Meteo (CC BY 4.0). Free API use is limited to non-commercial apps and subject to usage limits.</string>
+    <string name="weather_provider_info_bright_sky_subtitle">Worldwide forecasts are available, with lower coverage outside Germany. Current observations are strongest in Germany. Data comes from DWD; its terms apply.</string>
 
     <string name="weather_provider_error_missing_key">The weather provider that you\'ve selected requires an API key.</string>
     <string name="weather_provider_error_wrong_location">The current location is not supported.</string>
@@ -177,8 +199,9 @@
     <string name="weather_provider_error_connection">Connection error.</string>
     <string name="weather_provider_error_generic">Something went wrong, check the weather provider config.</string>
     <string name="api_key_required_message">Account required</string>
+    <string name="no_account_required_message">No account needed</string>
     <string name="us_only_message">USA Only</string>
-    <string name="celsius_only_message">Metric Unit Only</string>
+    <string name="celsius_only_message">Celsius data; unit converted automatically</string>
     <string name="weather_select_a_provider">Select a provider</string>
     <string name="weather_provider_activity_subtitle">Select a weather provider from the list.\nA few providers need a free personal account,\nbut they are usually more accurate.</string>
 
@@ -222,7 +245,7 @@
     <string name="description_show_glance_visible">Service enabled</string>
     <string name="description_show_glance_not_visible">Service disabled</string>
     <string name="settings_sort_glance_providers_title">Data source priority</string>
-    <string name="settings_sort_glance_providers_subtitle">Change the data provider priority by sorting the list below with the drag-and-drop icons.</string>
+    <string name="settings_sort_glance_providers_subtitle">Tap a provider card to configure it. Drag the handles to change the data provider priority.</string>
     <string name="settings_custom_notes_title">Custom notes</string>
     <string name="settings_daily_steps_title">Fitness</string>
     <string name="daily_steps_counter">%d steps so far</string>
@@ -244,7 +267,7 @@
     <string name="settings_show_notifications_title">Latest notifications</string>
     <string name="settings_show_notifications_subtitle">Check out the latest notifications that showed up on your device.</string>
     <string name="settings_show_greetings_title">Greetings</string>
-    <string name="settings_show_greetings_subtitle">View some cool phrase to lighten your day when you don\'t expect it.</string>
+    <string name="settings_show_greetings_subtitle">See a nice phrase to brighten your day when you least expect it.</string>
     <string name="google_fit_account_connected">Account linked</string>
     <string name="google_fit_account_not_connected">Account not linked</string>
     <string name="google_fit">Google Fit</string>
@@ -290,7 +313,6 @@
     <!-- Settings -->
     <string name="action_share">Share</string>
     <string name="action_rate">Rate app</string>
-    <string name="action_support">Support me</string>
     <string name="action_feedback">Feedback</string>
     <string name="action_about">About</string>
     <string name="action_refresh_widget">Refresh widget</string>
@@ -303,12 +325,12 @@
     <string name="settings_visible">Visible</string>
     <string name="settings_not_visible">Hidden</string>
     <string name="support_translations_title">Help with translations</string>
-    <string name="support_translations_subtitle">Open a pull request on GitHub</string>
+    <string name="support_translations_subtitle">Help translate the app by editing or adding strings.xml in a language-specific values-* folder.</string>
     <string name="support_website_title">Check my other projects</string>
     <string name="support_website_subtitle">Same developer, many possibilities</string>
     <string name="error">Ooops, something went wrong!</string>
+    <string name="error_label">Error</string>
     <string name="settings_theme_title">Theme</string>
-    <string name="support_main_subtitle">Devs always need a lot of coffee</string>
     <string name="settings_subtitle_dark_theme_light">Light</string>
     <string name="settings_subtitle_dark_theme_dark">Dark</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">Set by battery saver</string>
@@ -318,7 +340,7 @@
     <string name="settings_app_version_title">App version</string>
     <string name="settings_title_show_wallpaper">Show wallpaper</string>
     <string name="support_refresh_widget_subtitle">Force the restart of the widget service</string>
-    <string name="settings_feedback_subtitle">Feel free to help our project!</string>
+    <string name="settings_feedback_subtitle">Report bugs or suggest features on this project’s GitHub issues page.</string>
     <string name="settings_feedback_title">Feedback and feature requests</string>
     <string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
     <string name="xiaomi_warning_title">Xiaomi Devices</string>
@@ -338,15 +360,10 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Choose application</string>
-    <string name="support_main_title">Support the developer</string>
-    <string name="thanks">Thanks for supporting me!</string>
-    <string name="donation_coffee">An italian coffee</string>
-    <string name="donation_donuts">Some glazed donuts</string>
-    <string name="donation_dinner">An expensive dinner</string>
-    <string name="donation_breakfast">An english breakfast</string>
-    <string name="donation_lunch">A quick lunch</string>
+    <string name="project_credits_title">Open-source acknowledgements</string>
+    <string name="project_credits_summary">Original author and fork contributors</string>
     <string name="action_show_widget_preview">Show widget preview</string>
-    <string name="support_dev_subtitle">This is a single developer project,\nso thank you for the support!</string>
+    <string name="project_credits_details">Original project\nTommaso Berlose — Another Widget\nhttps://github.com/tommasoberlose/another-widget\n\nFork contributors whose code was adapted\n\u2022 azuo — calendar date and event-retention fixes\nhttps://github.com/azuo/another-widget\n\u2022 DerTeufel — SlimAdapter and calendar-provider compatibility code\nhttps://github.com/DerTeufel/another-widget\n\nSee LICENSE in this repository for license terms and detailed attribution.</string>
     <string name="settings_title_integrations">Integrations</string>
     <string name="label_count_installed_integrations">%d installed integrations</string>
     <string name="nothing">Nothing</string>

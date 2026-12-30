@@ -3,7 +3,6 @@ package com.tommasoberlose.anotherwidget.ui.activities.tabs
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,14 +12,14 @@ import com.tommasoberlose.anotherwidget.databinding.ActivityMediaInfoFormatBindi
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.helpers.MediaPlayerHelper
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.MediaInfoFormatViewModel
-import com.tommasoberlose.anotherwidget.utils.getCapWordString
-import com.tommasoberlose.anotherwidget.utils.openURI
-import com.tommasoberlose.anotherwidget.utils.toast
-import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
-import java.lang.Exception
-import java.text.SimpleDateFormat
-import java.util.*
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MediaInfoFormatActivity : AppCompatActivity() {
 
@@ -34,24 +33,35 @@ class MediaInfoFormatActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this).get(MediaInfoFormatViewModel::class.java)
         binding = ActivityMediaInfoFormatBinding.inflate(layoutInflater)
 
-
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
-        adapter
-            .register<String>(R.layout.custom_date_example_item) { item, injector ->
-                injector
-                    .text(R.id.custom_date_example_format, item)
-                    .text(
-                        R.id.custom_date_example_value, MediaPlayerHelper.getMediaInfo(item, EXAMPLE_TITLE, EXAMPLE_ARTIST, EXAMPLE_ALBUM))
-            }
-            .attachTo(binding.listView)
 
+        // Explicit implementation for the String-based Media Info formats
+        adapter.register<String>(R.layout.custom_date_example_item, object : SlimInjector<String?> {
+            override fun onInject(data: String?, injector: IViewInjector<*>?) {
+                val formatKey = data ?: return
+
+                // Generate the preview text using the helper
+                val previewValue = MediaPlayerHelper.getMediaInfo(
+                    formatKey,
+                    EXAMPLE_TITLE,
+                    EXAMPLE_ARTIST,
+                    EXAMPLE_ALBUM
+                )
+
+                injector?.text(R.id.custom_date_example_format, formatKey)
+                    ?.text(R.id.custom_date_example_value, previewValue)
+            }
+        }).attachTo(binding.listView)
+
+        // Convert the read-only list to a MutableList for the SlimAdapter
         adapter.updateData(
-            listOf(
-                MediaPlayerHelper.MEDIA_INFO_TITLE, MediaPlayerHelper.MEDIA_INFO_ARTIST, MediaPlayerHelper.MEDIA_INFO_ALBUM
+            mutableListOf(
+                MediaPlayerHelper.MEDIA_INFO_TITLE,
+                MediaPlayerHelper.MEDIA_INFO_ARTIST,
+                MediaPlayerHelper.MEDIA_INFO_ALBUM
             )
         )
 
@@ -59,7 +69,6 @@ class MediaInfoFormatActivity : AppCompatActivity() {
         subscribeUi(binding, viewModel)
 
         binding.mediaInfoFormatInput.requestFocus()
-
         setContentView(binding.root)
     }
 

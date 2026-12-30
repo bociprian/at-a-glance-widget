@@ -9,7 +9,7 @@ import com.tommasoberlose.anotherwidget.models.Event
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.services.UpdateCalendarService
 import com.tommasoberlose.anotherwidget.utils.checkGrantedPermission
-import me.everything.providers.android.calendar.CalendarProvider
+import de.derteufel.providers.android.calendar.CalendarProvider
 import java.util.*
 import kotlin.collections.ArrayList
 
@@ -22,22 +22,19 @@ object CalendarHelper {
         UpdateCalendarService.enqueueWork(context)
     }
 
-    fun getCalendarList(context: Context): List<me.everything.providers.android.calendar.Calendar> {
-        val calendarList = ArrayList<me.everything.providers.android.calendar.Calendar>()
+    fun getCalendarList(context: Context): List<de.derteufel.providers.android.calendar.Calendar> {
+        val calendarList = ArrayList<de.derteufel.providers.android.calendar.Calendar>()
 
-        if (!context.checkGrantedPermission(
-                Manifest.permission.READ_CALENDAR
-            )
-        ) {
+        if (!context.checkGrantedPermission(Manifest.permission.READ_CALENDAR)) {
             return calendarList
         }
+
         val provider = CalendarProvider(context)
         val data = provider.calendars
-        return if (data != null) {
-            data.list
-        } else {
-            calendarList
-        }
+
+        // Use ?.list to access the list, then filter out any potential nulls
+        // to transform List<Calendar?> into List<Calendar>
+        return data?.list?.filterNotNull() ?: calendarList
     }
 
     fun getFilteredCalendarIdList(): List<Long> {

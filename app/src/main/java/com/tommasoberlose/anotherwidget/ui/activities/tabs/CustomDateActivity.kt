@@ -17,7 +17,9 @@ import com.tommasoberlose.anotherwidget.utils.getCapWordString
 import com.tommasoberlose.anotherwidget.utils.openURI
 import com.tommasoberlose.anotherwidget.utils.toast
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 import java.lang.Exception
 import java.text.SimpleDateFormat
 import java.util.*
@@ -34,32 +36,37 @@ class CustomDateActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this).get(CustomDateViewModel::class.java)
         binding = ActivityCustomDateBinding.inflate(layoutInflater)
 
-
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
-        adapter
-            .register<String>(R.layout.custom_date_example_item) { item, injector ->
-                injector
-                    .text(R.id.custom_date_example_format, item)
-                    .text(R.id.custom_date_example_value, SimpleDateFormat(item, Locale.getDefault()).format(
-                        DATE.time))
-            }
-            .attachTo(binding.listView)
 
+        // Explicitly implementing the SlimInjector interface for String types
+        adapter.register<String>(R.layout.custom_date_example_item, object : SlimInjector<String?> {
+            override fun onInject(data: String?, injector: IViewInjector<*>?) {
+                val formatString = data ?: return
+
+                // Calculate the formatted date value
+                val formattedValue = try {
+                    SimpleDateFormat(formatString, Locale.getDefault()).format(DATE.time)
+                } catch (e: Exception) {
+                    ""
+                }
+
+                injector?.text(R.id.custom_date_example_format, formatString)
+                    ?.text(R.id.custom_date_example_value, formattedValue)
+            }
+        }).attachTo(binding.listView)
+
+        // Ensure we pass a MutableList to updateData
         adapter.updateData(
-            listOf(
-                "d", "dd", "EE", "EEEE", "MM", "MMM", "MMMM", "yy", "yyyy"
-            )
+            mutableListOf("d", "dd", "EE", "EEEE", "MM", "MMM", "MMMM", "yy", "yyyy")
         )
 
         setupListener()
         subscribeUi(binding, viewModel)
 
         binding.dateFormat.requestFocus()
-
         setContentView(binding.root)
     }
 
@@ -92,7 +99,7 @@ class CustomDateActivity : AppCompatActivity() {
                 }
 
                 if (viewModel.isDateUppercase.value == true) {
-                    text = text.toUpperCase(Locale.getDefault())
+                    text = text.uppercase(Locale.getDefault())
                 }
 
                 withContext(Dispatchers.Main) {

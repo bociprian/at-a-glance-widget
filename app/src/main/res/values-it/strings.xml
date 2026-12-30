@@ -156,7 +156,7 @@
     <string name="weather_provider_error_generic">Errore, verifica la configurazione del provider meteo.</string>
     <string name="api_key_required_message">Account richiesto</string>
     <string name="us_only_message">Solo US</string>
-    <string name="celsius_only_message">Solo Celsius</string>
+    <string name="celsius_only_message">Dati in Celsius; unità convertita automaticamente</string>
     <string name="weather_select_a_provider">Scegli provider</string>
     <string name="weather_provider_activity_subtitle">Scegli un provider meteo.\nAlcuni provider richiedono la creazione di un account personale, ma è grauito e permette di avere migliori prestazioni.</string>
 
@@ -245,8 +245,7 @@
     <!-- Settings -->
     <string name="action_share">Condividi</string>
     <string name="action_rate">Lascia una recensione</string>
-    <string name="action_support">Dona</string>
-    <string name="action_feedback">Feedback</string>
+<string name="action_feedback">Feedback</string>
     <string name="action_about">Informazioni</string>
     <string name="action_refresh_widget">Ricarica widget</string>
     <string name="error_opening_uri">Errore apertura url, link copiato negli appunti.</string>
@@ -256,14 +255,12 @@
     <string name="action_save">Salva</string>
     <string name="settings_visible">Visibile</string>
     <string name="settings_not_visible">Non visibile</string>
-    <string name="support_translations_title">Aiuta con le traduzioni</string>
-    <string name="support_translations_subtitle">Apri una richiesta di modifica su GitHub</string>
-    <string name="support_website_title">Guarda i miei altri progetti</string>
+<string name="support_website_title">Guarda i miei altri progetti</string>
     <string name="support_website_subtitle">Stesso sviluppatore, altre possibilità</string>
     <string name="error">Ops, qualcosa non ha funzionato!</string>
+    <string name="error_label">Errore</string>
     <string name="settings_theme_title">Tema</string>
-    <string name="support_main_subtitle">Gli sviluppatore hanno sempre bisogno di caffè</string>
-    <string name="settings_subtitle_dark_theme_light">Light</string>
+<string name="settings_subtitle_dark_theme_light">Light</string>
     <string name="settings_subtitle_dark_theme_dark">Dark</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">In base al risparmio energetico</string>
     <string name="settings_subtitle_dark_theme_follow_system">In base al sistema</string>
@@ -272,9 +269,7 @@
     <string name="settings_app_version_title">Versione app</string>
     <string name="settings_title_show_wallpaper">Mostra wallpaper</string>
     <string name="support_refresh_widget_subtitle">Forza il riavvio del widget</string>
-    <string name="settings_feedback_subtitle">Questo è un progetto open-source</string>
-    <string name="settings_feedback_title">Feedback e richieste</string>
-    <string name="xiaomi_warning_title">Dispositivi Xiaomi</string>
+<string name="xiaomi_warning_title">Dispositivi Xiaomi</string>
     <string name="xiaomi_warning_message">Attiva il permesso per mostrare finestre pop-up quando l\'applicazione è in background, altrimenti non sarà possibile eserguire nessuna azione al tap del widget.</string>
     <string name="action_ignore">Ignora</string>
     <string name="action_grant_permission">Concedi permesso</string>
@@ -291,16 +286,8 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Scegli applicazione</string>
-    <string name="support_main_title">Supporta lo sviluppatore</string>
-    <string name="thanks">Grazie per il supporto!</string>
-    <string name="donation_coffee">Un caffè</string>
-    <string name="donation_donuts">Un gelato</string>
-    <string name="donation_dinner">Una cena</string>
-    <string name="donation_breakfast">Una colazione abbondante</string>
-    <string name="donation_lunch">Un pranzo veloce</string>
     <string name="action_show_widget_preview">Mostra preview widget</string>
-    <string name="support_dev_subtitle">Questo è un progetto sviluppato da una singola persona,\n grazie per il tuo supporto!</string>
-    <string name="settings_title_integrations">Integrazioni</string>
+<string name="settings_title_integrations">Integrazioni</string>
     <string name="label_count_installed_integrations">%d integrazioni installate</string>
     <string name="nothing">Niente</string>
     <string name="action_dismiss">Annulla</string>

@@ -1,32 +1,19 @@
 package com.tommasoberlose.anotherwidget.components
 
 import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
-import android.view.View
-import android.widget.TextView
-import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.card.MaterialCardView
 import com.tommasoberlose.anotherwidget.R
 import com.tommasoberlose.anotherwidget.databinding.BottomSheetMenuHorBinding
 import com.tommasoberlose.anotherwidget.databinding.BottomSheetMenuListBinding
-import com.tommasoberlose.anotherwidget.helpers.ColorHelper.copyToClipboard
-import com.tommasoberlose.anotherwidget.helpers.ColorHelper.isClipboardColor
-import com.tommasoberlose.anotherwidget.helpers.ColorHelper.isColorDark
-import com.tommasoberlose.anotherwidget.helpers.ColorHelper.pasteFromClipboard
-import com.tommasoberlose.anotherwidget.helpers.ColorHelper.toIntValue
-import com.tommasoberlose.anotherwidget.utils.isDarkTheme
-import com.warkiz.widget.IndicatorSeekBar
-import com.warkiz.widget.OnSeekChangeListener
-import com.warkiz.widget.SeekParams
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
+import de.derteufel.lib.slimadapter.SlimInjector
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
 
 class BottomSheetPicker<T>(
     context: Context,
@@ -51,48 +38,57 @@ class BottomSheetPicker<T>(
         binding.header.isVisible = header != null
         binding.headerText.text = header ?: ""
 
-        // Alpha
+        // UI Cleanup
         binding.alphaSelectorContainer.isVisible = false
         binding.actionContainer.isVisible = false
 
-        // List
+        // 1. Setup RecyclerView (on Main Thread)
         adapter = SlimAdapter.create()
+        listBinding.root.setHasFixedSize(true)
+        listBinding.root.layoutManager = LinearLayoutManager(context)
 
-        loadingJobs.add(GlobalScope.launch(Dispatchers.IO) {
-            listBinding.root.setHasFixedSize(true)
-            val mLayoutManager = LinearLayoutManager(context)
-            listBinding.root.layoutManager = mLayoutManager
+        // 2. Register the Adapter with an explicit object
+        // We register <Int> because the data is a list of indices
+        adapter.register<Int>(R.layout.bottom_sheet_menu_item, object : SlimInjector<Int?> {
+            override fun onInject(data: Int?, injector: IViewInjector<*>?) {
+                val position = data ?: return
+                val item = items.getOrNull(position) ?: return
+                val isSelected = item.value == getSelected?.invoke()
 
-            adapter
-                .register<Int>(R.layout.bottom_sheet_menu_item) { position, injector ->
-                    val item = items[position]
-                    val isSelected = item.value == getSelected?.invoke()
-                    injector
-                        .text(R.id.label, item.title)
-                        .textColor(R.id.label, ContextCompat.getColor(context, if (isSelected) R.color.colorAccent else R.color.colorSecondaryText))
-                        .selected(R.id.item, isSelected)
-                        .clicked(R.id.item) {
-                            val oldIdx = items.toList().indexOfFirst { it.value == getSelected?.invoke() }
-                            onItemSelected?.invoke(item.value)
-                            adapter.notifyItemChanged(position)
+                injector
+                    ?.text(R.id.label, item.title)
+                    ?.textColor(R.id.label, ContextCompat.getColor(context, if (isSelected) R.color.colorAccent else R.color.colorSecondaryText))
+                    ?.selected(R.id.item, isSelected)
+                    ?.clicked(R.id.item) {
+                        val oldIdx = items.indexOfFirst { it.value == getSelected?.invoke() }
+                        onItemSelected?.invoke(item.value)
+
+                        // Notify changes to refresh the "checked" state
+                        adapter.notifyItemChanged(position)
+                        if (oldIdx != -1) {
                             adapter.notifyItemChanged(oldIdx)
-                            (listBinding.root.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(position,0)
                         }
-                }
-                .attachTo(listBinding.root)
-
-            adapter.updateData((items.indices).toList())
-
-            withContext(Dispatchers.Main) {
-                binding.loader.isVisible = false
-                binding.listContainer.addView(listBinding.root)
-                this@BottomSheetPicker.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-                binding.listContainer.isVisible = true
-
-                val idx = items.toList().indexOfFirst { it.value == getSelected?.invoke() }
-                (listBinding.root.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(idx,0)
+                    }
             }
-        })
+        }).attachTo(listBinding.root)
+
+        // 3. Finalize UI
+        binding.loader.isVisible = false
+        if (listBinding.root.parent == null) {
+            binding.listContainer.addView(listBinding.root)
+        }
+        binding.listContainer.isVisible = true
+        this.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+
+        // 4. Load Data (Indices 0 to items.size - 1)
+        val indices = items.indices.toMutableList()
+        adapter.updateData(indices)
+
+        // 5. Scroll to selection
+        val currentIdx = items.indexOfFirst { it.value == getSelected?.invoke() }
+        if (currentIdx != -1) {
+            (listBinding.root.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(currentIdx, 0)
+        }
 
         setContentView(binding.root)
         super.show()

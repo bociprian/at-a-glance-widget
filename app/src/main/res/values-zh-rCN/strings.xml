@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Another Widget</string>
+    <string name="app_name" translatable="false">At A Glance Widget</string>
     <string name="add_widget">添加</string>
 
     <!-- Display -->
@@ -173,7 +173,7 @@
     <string name="weather_provider_error_generic">出错了，请检查天气信息来源设置。</string>
     <string name="api_key_required_message">需要账户</string>
     <string name="us_only_message">仅限美国</string>
-    <string name="celsius_only_message">仅米制单位</string>
+    <string name="celsius_only_message">Celsius 数据；单位自动转换</string>
     <string name="weather_select_a_provider">选择信息来源</string>
     <string name="weather_provider_activity_subtitle">从列表中选择天气信息来源。\n部分来源需要注册免费个人账户，\n但它们通常也更精准。</string>
 
@@ -280,8 +280,7 @@
     <!-- Settings -->
     <string name="action_share">分享</string>
     <string name="action_rate">给应用打分</string>
-    <string name="action_support">支持我</string>
-    <string name="action_feedback">反馈</string>
+<string name="action_feedback">反馈</string>
     <string name="action_about">关于</string>
     <string name="action_refresh_widget">刷新微件</string>
     <string name="toolbar_transition_name" translatable="false">toolbar</string>
@@ -292,14 +291,11 @@
     <string name="action_save">保存</string>
     <string name="settings_visible">可见</string>
     <string name="settings_not_visible">隐藏</string>
-    <string name="support_translations_title">帮助改进翻译</string>
-    <string name="support_translations_subtitle">在 GitHub 上提交拉取请求</string>
-    <string name="support_website_title">查看我的其他项目</string>
+<string name="support_website_title">查看我的其他项目</string>
     <string name="support_website_subtitle">同一个开发者，更多的可能性</string>
     <string name="error">糟糕，遇到了一些错误！</string>
     <string name="settings_theme_title">主题</string>
-    <string name="support_main_subtitle">开发者需要您的支持</string>
-    <string name="settings_subtitle_dark_theme_light">亮色</string>
+<string name="settings_subtitle_dark_theme_light">亮色</string>
     <string name="settings_subtitle_dark_theme_dark">暗色</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">跟随省电模式</string>
     <string name="settings_subtitle_dark_theme_follow_system">跟随系统</string>
@@ -308,9 +304,7 @@
     <string name="settings_app_version_title">应用版本</string>
     <string name="settings_title_show_wallpaper">显示壁纸</string>
     <string name="support_refresh_widget_subtitle">强制重启微件服务</string>
-    <string name="settings_feedback_subtitle">欢迎为该项目贡献您的力量！</string>
-    <string name="settings_feedback_title">反馈和功能请求</string>
-    <string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
+<string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
     <string name="xiaomi_warning_title">检测到小米设备</string>
     <string name="xiaomi_warning_message">请在应用设置的「其他权限」中授予允许程序在后台运行时显示弹出窗口的权限，否则您将无法通过点击微件打开任何应用。</string>
     <string name="action_ignore">忽略</string>
@@ -328,16 +322,8 @@
 
     <!-- Activities -->
     <string name="action_choose_application">选择应用</string>
-    <string name="support_main_title">支持开发者</string>
-    <string name="thanks">感谢支持！</string>
-    <string name="donation_coffee">一杯意式咖啡</string>
-    <string name="donation_donuts">一些甜甜圈</string>
-    <string name="donation_dinner">一顿昂贵的晚餐</string>
-    <string name="donation_breakfast">一顿英式早餐</string>
-    <string name="donation_lunch">一顿快餐</string>
     <string name="action_show_widget_preview">显示微件预览</string>
-    <string name="support_dev_subtitle">这是一个独立开发者的项目，谢谢您的支持！</string>
-    <string name="settings_title_integrations">整合</string>
+<string name="settings_title_integrations">整合</string>
     <string name="label_count_installed_integrations">已安装 %d 个集成插件</string>
     <string name="nothing">无</string>
     <string name="action_dismiss">拒绝</string>

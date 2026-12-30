@@ -224,7 +224,7 @@ fun String.getCapWordString(): String {
         var newText = ""
         for (t: String in ar) {
             newText += " "
-            newText += t.substring(0, 1).toUpperCase(Locale.getDefault())
+            newText += t.substring(0, 1).uppercase(Locale.getDefault())
             newText += t.substring(1)
         }
         newText.substring(1)
@@ -252,10 +252,11 @@ fun Intent.isDefaultSet(context: Context): Boolean {
 }
 
 fun Locale.isMetric(): Boolean {
-    return when (country.toUpperCase(this)) {
-        "US", "LR", "MM", "GB" -> false
-        else -> true
-    }
+    // Temperature defaults to Fahrenheit in the few regions where it is customary.
+    // Keep this based on the OS-configured locale region; do not request device location.
+    return country.uppercase(this) !in setOf(
+        "US", "LR", "MM", "BS", "BZ", "KY", "PW", "FM", "MH", "GU", "AS", "MP", "VI"
+    )
 }
 
 fun View.setOnSingleClickListener(l: View.OnClickListener) {

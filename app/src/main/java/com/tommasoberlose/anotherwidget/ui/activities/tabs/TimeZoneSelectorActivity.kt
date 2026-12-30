@@ -27,8 +27,10 @@ import com.tommasoberlose.anotherwidget.network.WeatherNetworkApi
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.TimeZoneSelectorViewModel
 import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
 import com.tommasoberlose.anotherwidget.utils.toast
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
 
 class TimeZoneSelectorActivity : AppCompatActivity() {
 
@@ -45,65 +47,79 @@ class TimeZoneSelectorActivity : AppCompatActivity() {
         binding.geonameCredits.movementMethod = LinkMovementMethod.getInstance()
 
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
         adapter
-            .register<String>(R.layout.custom_location_item) { _, injector ->
-                injector
-                    .text(R.id.text, getString(R.string.no_time_zone_label))
-                    .clicked(R.id.text) {
-                        Preferences.bulk {
-                            altTimezoneId = ""
-                            altTimezoneLabel = ""
-                        }
-                        MainWidget.updateWidget(this@TimeZoneSelectorActivity)
-                        setResult(Activity.RESULT_OK)
-                        finish()
-                    }
-            }
-            .register<Address>(R.layout.custom_location_item) { item, injector ->
-                injector.text(R.id.text, item.getAddressLine(0))
-                injector.clicked(R.id.item) {
-                    binding.loader.visibility = View.VISIBLE
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        val networkApi = TimeZonesApi(this@TimeZoneSelectorActivity)
-                        val id = networkApi.getTimeZone(item.latitude.toString(), item.longitude.toString())
-
-                        if (id != null) {
+            // 1. Registration for the "No Time Zone" option (String)
+            .register<String>(R.layout.custom_location_item, object : SlimInjector<String?> {
+                override fun onInject(data: String?, injector: IViewInjector<*>?) {
+                    val context = this@TimeZoneSelectorActivity
+                    injector?.text(R.id.text, context.getString(R.string.no_time_zone_label))
+                        ?.clicked(R.id.text) {
                             Preferences.bulk {
-                                altTimezoneId = id
-                                altTimezoneLabel = try {
-                                    item.locality
-                                } catch (ex: Exception) {
-                                    item.getAddressLine(0)
+                                altTimezoneId = ""
+                                altTimezoneLabel = ""
+                            }
+                            MainWidget.updateWidget(context)
+                            context.setResult(Activity.RESULT_OK)
+                            context.finish()
+                        }
+                }
+            })
+            // 2. Registration for the Time Zone Search results (Address)
+            .register<Address>(R.layout.custom_location_item, object : SlimInjector<Address?> {
+                override fun onInject(data: Address?, injector: IViewInjector<*>?) {
+                    val item = data ?: return
+                    val context = this@TimeZoneSelectorActivity
+
+                    injector?.text(R.id.text, item.getAddressLine(0))
+                        ?.clicked(R.id.item) {
+                            binding.loader.visibility = View.VISIBLE
+
+                            // Use the activity's lifecycleScope for the network call
+                            context.lifecycleScope.launch {
+                                val id = withContext(Dispatchers.IO) {
+                                    try {
+                                        val networkApi = TimeZonesApi(context)
+                                        networkApi.getTimeZone(item.latitude.toString(), item.longitude.toString())
+                                    } catch (e: Exception) {
+                                        null
+                                    }
+                                }
+
+                                if (id != null) {
+                                    Preferences.bulk {
+                                        altTimezoneId = id
+                                        altTimezoneLabel = try {
+                                            item.locality ?: item.getAddressLine(0)
+                                        } catch (ex: Exception) {
+                                            item.getAddressLine(0)
+                                        }
+                                    }
+                                    MainWidget.updateWidget(context)
+                                    context.setResult(Activity.RESULT_OK)
+                                    context.finish()
+                                } else {
+                                    binding.loader.visibility = View.INVISIBLE
+                                    context.toast(context.getString(R.string.time_zone_search_error_message))
                                 }
                             }
-                            MainWidget.updateWidget(this@TimeZoneSelectorActivity)
-                            setResult(Activity.RESULT_OK)
-                            finish()
-                        } else {
-                            withContext(Dispatchers.Main) {
-                                binding.loader.visibility = View.INVISIBLE
-                                toast(getString(R.string.time_zone_search_error_message))
-                            }
                         }
-                    }
                 }
-            }
+            })
             .attachTo(binding.listView)
 
-
-        viewModel.addresses.observe(this, Observer {
-            adapter.updateData(listOf("Default") + it)
-        })
+        // UI Observation
+        viewModel.addresses.observe(this) { addresses ->
+            // Combine Default string with results and convert to MutableList
+            val combined = (listOf("Default") + (addresses ?: emptyList())).toMutableList()
+            adapter.updateData(combined)
+        }
 
         setupListener()
         subscribeUi(binding, viewModel)
-
         binding.location.requestFocus()
-
         setContentView(binding.root)
     }
 
@@ -114,7 +130,7 @@ class TimeZoneSelectorActivity : AppCompatActivity() {
         binding.lifecycleOwner = this
 
         viewModel.addresses.observe(this, Observer {
-            adapter.updateData(listOf("Default") + it)
+            adapter.updateData((listOf("Default") + it).toMutableList())
             binding.loader.visibility = View.INVISIBLE
         })
 

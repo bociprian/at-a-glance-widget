@@ -1,8 +1,7 @@
 package com.tommasoberlose.anotherwidget.helpers
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.ContentUris
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,7 +15,7 @@ import com.tommasoberlose.anotherwidget.global.Actions
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.models.Event
 import com.tommasoberlose.anotherwidget.receivers.UpdatesReceiver
-import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
+import com.tommasoberlose.anotherwidget.receivers.WidgetRefreshReceiver
 import com.tommasoberlose.anotherwidget.utils.toast
 import java.util.*
 
@@ -27,15 +26,10 @@ object IntentHelper {
     const val DO_NOTHING_OPTION = "DO_NOTHING"
     const val REFRESH_WIDGET_OPTION = "REFRESH_WIDGET"
 
-    fun getWidgetUpdateIntent(context: Context): Intent {
-        val widgetManager = AppWidgetManager.getInstance(context)
-        val widgetComponent = ComponentName(context, MainWidget::class.java)
-        val widgetIds = widgetManager.getAppWidgetIds(widgetComponent)
-        return Intent(context, MainWidget::class.java).apply {
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
-            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+    fun getWidgetUpdateIntent(context: Context): Intent =
+        Intent(context, WidgetRefreshReceiver::class.java).apply {
+            action = "com.nascentt.ataglancewidget.action.REFRESH_WIDGET"
         }
-    }
 
     private fun getWidgetRefreshIntent(context: Context): Intent {
         return Intent(context, UpdatesReceiver::class.java).apply {

@@ -39,6 +39,8 @@ class BottomSheetWeatherProviderSettings(context: Context, callback: () -> Unit)
             Constants.WeatherProvider.ACCUWEATHER -> Preferences.weatherProviderApiAccuweather
             Constants.WeatherProvider.WEATHER_GOV,
             Constants.WeatherProvider.YR,
+            Constants.WeatherProvider.OPEN_METEO,
+            Constants.WeatherProvider.BRIGHT_SKY,
             null -> ""
         })
 

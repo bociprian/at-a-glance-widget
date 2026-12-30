@@ -19,8 +19,10 @@ import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.helpers.WeatherHelper
 import com.tommasoberlose.anotherwidget.ui.fragments.MainFragment
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.WeatherProviderViewModel
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 import kotlinx.coroutines.launch
-import net.idik.lib.slimadapter.SlimAdapter
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -38,90 +40,91 @@ class WeatherProviderActivity : AppCompatActivity() {
         binding = ActivityWeatherProviderBinding.inflate(layoutInflater)
 
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
-        adapter
-            .register<Constants.WeatherProvider>(R.layout.weather_provider_list_item) { provider, injector ->
-                injector
-                    .text(R.id.text, WeatherHelper.getProviderName(this, provider))
-                    .clicked(R.id.item) {
-                        if (Preferences.weatherProvider != provider.rawValue) {
-                            Preferences.weatherProviderError = "-"
-                            Preferences.weatherProviderLocationError = ""
-                        }
-                        val oldValue = Preferences.weatherProvider
-                        Preferences.weatherProvider = provider.rawValue
-                        updateListItem(oldValue)
-                        updateListItem()
-                        binding.loader.isVisible = true
 
-                        lifecycleScope.launch {
-                            WeatherHelper.updateWeather(this@WeatherProviderActivity)
-                        }
+        // Explicit implementation for the WeatherProvider enum type
+        adapter.register<Constants.WeatherProvider>(R.layout.weather_provider_list_item, object :
+            SlimInjector<Constants.WeatherProvider?> {
+            override fun onInject(data: Constants.WeatherProvider?, injector: IViewInjector<*>?) {
+                val provider = data ?: return
+                val context = this@WeatherProviderActivity
+
+                injector?.text(R.id.text, WeatherHelper.getProviderName(context, provider))
+                    ?.clicked(R.id.item) {
+                        handleProviderSelection(provider)
                     }
-                    .clicked(R.id.radioButton) {
-                        if (Preferences.weatherProvider != provider.rawValue) {
-                            Preferences.weatherProviderError = "-"
-                            Preferences.weatherProviderLocationError = ""
-                        }
-                        val oldValue = Preferences.weatherProvider
-                        Preferences.weatherProvider = provider.rawValue
-                        updateListItem(oldValue)
-                        updateListItem()
-                        binding.loader.isVisible = true
-
-                        lifecycleScope.launch {
-                            WeatherHelper.updateWeather(this@WeatherProviderActivity)
-                        }
+                    ?.clicked(R.id.radioButton) {
+                        handleProviderSelection(provider)
                     }
-                    .checked(R.id.radioButton, provider.rawValue == Preferences.weatherProvider)
-                    .with<TextView>(R.id.text2) {
-                        if (WeatherHelper.isKeyRequired(provider)) {
-                            it.text = getString(R.string.api_key_required_message)
+                    ?.checked(R.id.radioButton, provider.rawValue == Preferences.weatherProvider)
+                    ?.with<TextView>(R.id.text2, IViewInjector.Action { textView ->
+                        textView?.text = when {
+                            WeatherHelper.isKeyRequired(provider) -> context.getString(R.string.api_key_required_message)
+                            provider == Constants.WeatherProvider.WEATHER_GOV -> context.getString(R.string.us_only_message)
+                            provider == Constants.WeatherProvider.YR -> context.getString(R.string.celsius_only_message)
+                            provider == Constants.WeatherProvider.OPEN_METEO || provider == Constants.WeatherProvider.BRIGHT_SKY -> context.getString(R.string.no_account_required_message)
+                            else -> ""
                         }
-
-                        if (provider == Constants.WeatherProvider.WEATHER_GOV) {
-                            it.text = getString(R.string.us_only_message)
-                        }
-
-                        if (provider == Constants.WeatherProvider.YR) {
-                            it.text = getString(R.string.celsius_only_message)
-                        }
-                    }
-                    .clicked(R.id.action_configure) {
-                        BottomSheetWeatherProviderSettings(this) {
-                            lifecycleScope.launch {
+                        textView?.isVisible = textView?.text?.isNotEmpty() == true
+                    })
+                    ?.clicked(R.id.action_configure) {
+                        BottomSheetWeatherProviderSettings(context) {
+                            context.lifecycleScope.launch {
                                 binding.loader.isVisible = true
-                                WeatherHelper.updateWeather(this@WeatherProviderActivity)
+                                WeatherHelper.updateWeather(context)
                             }
                         }.show()
                     }
-                    .visibility(R.id.action_configure, if (/*WeatherHelper.isKeyRequired(provider) && */provider.rawValue == Preferences.weatherProvider) View.VISIBLE else View.GONE)
-                    .with<TextView>(R.id.provider_error) {
-                        if (Preferences.weatherProviderError != "" && Preferences.weatherProviderError != "-") {
-                            it.text = Preferences.weatherProviderError
-                            it.isVisible = provider.rawValue == Preferences.weatherProvider
-                        } else if (Preferences.weatherProviderLocationError != "") {
-                            it.text = Preferences.weatherProviderLocationError
-                            it.isVisible = provider.rawValue == Preferences.weatherProvider
-                        } else {
-                            it.isVisible = false
+                    ?.visibility(R.id.action_configure, if (provider.rawValue == Preferences.weatherProvider) View.VISIBLE else View.GONE)
+                    ?.with<TextView>(R.id.provider_error, IViewInjector.Action { errorView ->
+                        val isCurrent = provider.rawValue == Preferences.weatherProvider
+                        when {
+                            isCurrent && Preferences.weatherProviderError != "" && Preferences.weatherProviderError != "-" -> {
+                                errorView?.text = Preferences.weatherProviderError
+                                errorView?.isVisible = true
+                            }
+                            isCurrent && Preferences.weatherProviderLocationError != "" -> {
+                                errorView?.text = Preferences.weatherProviderLocationError
+                                errorView?.isVisible = true
+                            }
+                            else -> errorView?.isVisible = false
                         }
-                    }
-                    .image(R.id.action_configure, ContextCompat.getDrawable(this, if (WeatherHelper.isKeyRequired(provider)) R.drawable.round_settings_24 else R.drawable.outline_info_24))
-            }.attachTo(binding.listView)
+                    })
+                    ?.image(R.id.action_configure, ContextCompat.getDrawable(context, if (WeatherHelper.isKeyRequired(provider)) R.drawable.round_settings_24 else R.drawable.outline_info_24))
+            }
 
-        adapter.updateData(
-            Constants.WeatherProvider.values().asList()
-                .filter { it != Constants.WeatherProvider.HERE }
-                .filter { it != Constants.WeatherProvider.ACCUWEATHER }
-        )
+            // Extracted helper logic to keep onInject clean
+            private fun handleProviderSelection(provider: Constants.WeatherProvider) {
+                val context = this@WeatherProviderActivity
+                if (Preferences.weatherProvider != provider.rawValue) {
+                    Preferences.weatherProviderError = "-"
+                    Preferences.weatherProviderLocationError = ""
+                }
+                val oldValue = Preferences.weatherProvider
+                Preferences.weatherProvider = provider.rawValue
+
+                // Assuming these are Activity methods
+                context.updateListItem(oldValue)
+                context.updateListItem()
+
+                binding.loader.isVisible = true
+                context.lifecycleScope.launch {
+                    WeatherHelper.updateWeather(context)
+                }
+            }
+        }).attachTo(binding.listView)
+
+        // Filter and convert to MutableList for the adapter
+        val providerList = Constants.WeatherProvider.values().filter {
+            it != Constants.WeatherProvider.HERE && it != Constants.WeatherProvider.ACCUWEATHER
+        }.toMutableList()
+
+        adapter.updateData(providerList)
 
         setupListener()
         subscribeUi(viewModel)
-
         setContentView(binding.root)
     }
 
@@ -136,7 +139,7 @@ class WeatherProviderActivity : AppCompatActivity() {
     }
 
     private fun updateListItem(provider: Int = Preferences.weatherProvider) {
-        (adapter.data).forEachIndexed { index, item ->
+        (adapter.data)?.forEachIndexed { index, item ->
             if (item is Constants.WeatherProvider && item.rawValue == provider) {
                 adapter.notifyItemChanged(index)
             }
@@ -150,7 +153,8 @@ class WeatherProviderActivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
-        setResult(Activity.RESULT_OK)
+        super.onBackPressed()
+        setResult(RESULT_OK)
         finish()
     }
 

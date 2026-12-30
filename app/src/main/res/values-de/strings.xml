@@ -144,7 +144,7 @@
     <string name="weather_provider_error_generic">Etwas ist schief gelaufen, überprüfen Sie die Konfiguration des Wetterdienstes.</string>
     <string name="api_key_required_message">Konto erforderlich</string>
     <string name="us_only_message">Nur USA</string>
-    <string name="celsius_only_message">Nur metrische Einheit</string>
+    <string name="celsius_only_message">Celsiusdaten; Einheit wird automatisch umgerechnet</string>
     <string name="weather_select_a_provider">Wählen einen Anbieter</string>
     <string name="weather_provider_activity_subtitle">Wählen Sie einen Wetterdienst aus der Liste aus.\nEinige Anbieter benötigen ein kostenloses\nBenutzerkonto, allerdings sind sie\ndafür in der Regel genauer.</string>
 
@@ -187,7 +187,7 @@
     <string name="description_show_glance_visible">Dienst ist aktiviert</string>
     <string name="description_show_glance_not_visible">Dienst ist deaktiviert</string>
     <string name="settings_sort_glance_providers_title">Priorität der Datenquelle</string>
-    <string name="settings_sort_glance_providers_subtitle">Priorität der jeweiligen Dienste ändern, indem Sie die Liste per Drag-and-Drop sortieren.</string>
+    <string name="settings_sort_glance_providers_subtitle">Tippen Sie auf eine Anbieterkachel, um sie zu konfigurieren. Ziehen Sie die Griffe, um die Priorität der Datenanbieter zu ändern.</string>
     <string name="settings_custom_notes_title">Benutzerdefinierte Notiz</string>
     <string name="settings_daily_steps_title">Tägliche Schritte</string>
     <string name="daily_steps_counter">%d Schritte bis jetzt</string>
@@ -255,8 +255,7 @@
     <!-- Settings -->
     <string name="action_share">Teilen</string>
     <string name="action_rate">App bewerten</string>
-    <string name="action_support">Unterstütze mich</string>
-    <string name="action_feedback">Feedback</string>
+<string name="action_feedback">Feedback</string>
     <string name="action_about">Über</string>
     <string name="action_refresh_widget">Widget aktualisieren</string>
     <string name="error_opening_uri">Fehler beim Öffnen der URL: Link in Zwischenablage kopiert.</string>
@@ -266,14 +265,11 @@
     <string name="action_save">Speichern</string>
     <string name="settings_visible">Sichtbar</string>
     <string name="settings_not_visible">Ausgeblendet</string>
-    <string name="support_translations_title">Hilf beim Übersetzen</string>
-    <string name="support_translations_subtitle">Öffne eine neue Pull-Request auf GitHub</string>
-    <string name="support_website_title">Meine anderen Projekte anschauen</string>
+<string name="support_website_title">Meine anderen Projekte anschauen</string>
     <string name="support_website_subtitle">Gleicher Entwickler, viele Möglichkeiten</string>
     <string name="error">Ups, da ist etwas schief gelaufen!</string>
     <string name="settings_theme_title">Thema</string>
-    <string name="support_main_subtitle">Entwickler brauchen immer viel Kaffee</string>
-    <string name="settings_subtitle_dark_theme_light">Hell</string>
+<string name="settings_subtitle_dark_theme_light">Hell</string>
     <string name="settings_subtitle_dark_theme_dark">Dunkel</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">Durch Energiesparmodus festgelegt</string>
     <string name="settings_subtitle_dark_theme_follow_system">Dem Systemthema folgen</string>
@@ -282,9 +278,7 @@
     <string name="settings_app_version_title">App Version</string>
     <string name="settings_title_show_wallpaper">Hintergrundbild anzeigen</string>
     <string name="support_refresh_widget_subtitle">Neustart des Widget Dienstes erzwingen</string>
-    <string name="settings_feedback_subtitle">Sie können gerne unserem Projekt helfen!</string>
-    <string name="settings_feedback_title">Feedback und Vorschläge</string>
-    <string name="xiaomi_warning_title">Xiaomi Geräte</string>
+<string name="xiaomi_warning_title">Xiaomi Geräte</string>
     <string name="xiaomi_warning_message">Aktiviere die Berechtigung zum Anzeigen von Popup-Fenstern, wenn die App im Hintergrund ausgeführt wird, unter \"Andere Berechtigungen\" in den App-Einstellungen. Andernfalls kann beim Klicken auf das Widget keine Anwendung geöffnet werden.</string>
     <string name="action_ignore">Ignorieren</string>
     <string name="action_grant_permission">Berechtigung erlauben</string>
@@ -301,16 +295,8 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Anwendung auswählen</string>
-    <string name="support_main_title">Den Entwickler unterstützen</string>
-    <string name="thanks">Danke für Ihre Unterstützung!</string>
-    <string name="donation_coffee">Ein italienischer Kaffee</string>
-    <string name="donation_donuts">Ein paar glasierte Donuts</string>
-    <string name="donation_dinner">Ein teures Dinner</string>
-    <string name="donation_breakfast">Ein englisches Frühstück</string>
-    <string name="donation_lunch">Ein schnelles Mittagessen</string>
     <string name="action_show_widget_preview">Widget Vorschau anzeigen</string>
-    <string name="support_dev_subtitle">Dies ist ein Ein-Entwickler-Projekt, \ndaher vielen Dank für die Unterstützung!</string>
-    <string name="settings_title_integrations">Integrationen</string>
+<string name="settings_title_integrations">Integrationen</string>
     <string name="label_count_installed_integrations">%d installierte Integrationen</string>
     <string name="nothing">Nichts</string>
     <string name="action_dismiss">Verwerfen</string>

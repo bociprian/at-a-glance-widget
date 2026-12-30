@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Another Widget</string>
+    <string name="app_name" translatable="false">At A Glance Widget</string>
     <string name="add_widget">Tilføj Widget</string>
 
     <!-- Display -->
@@ -178,7 +178,7 @@
     <string name="weather_provider_error_generic">Noget gik galt, tjek vejrudbyderens konfiguration.</string>
     <string name="api_key_required_message">Konto påkrævet</string>
     <string name="us_only_message">Kun USA</string>
-    <string name="celsius_only_message">Kun metriske enheder</string>
+    <string name="celsius_only_message">Celsiusdata; enheden konverteres automatisk</string>
     <string name="weather_select_a_provider">Vælg en udbyder</string>
     <string name="weather_provider_activity_subtitle">Vælg en vejrudbyder fra listen.\nEnkelte udbydere har brug for en gratis personlig konto,\nmen de er normalt mere nøjagtige.</string>
 
@@ -222,7 +222,7 @@
     <string name="description_show_glance_visible">Service aktiveret</string>
     <string name="description_show_glance_not_visible">Service deaktiveret</string>
     <string name="settings_sort_glance_providers_title">Datakildeprioritet</string>
-    <string name="settings_sort_glance_providers_subtitle">Skift datakilders prioritet ved at sortere listen nedenfor med drag-and-drop ikonerne</string>
+    <string name="settings_sort_glance_providers_subtitle">Tryk på et udbyderkort for at konfigurere det. Træk i håndtagene for at ændre datakildens prioritet.</string>
     <string name="settings_custom_notes_title">Brugerdefinerede noter</string>
     <string name="settings_daily_steps_title">Daglige skridt</string>
     <string name="daily_steps_counter">%d skridt indtil videre</string>
@@ -290,8 +290,7 @@
     <!-- Settings -->
     <string name="action_share">Del</string>
     <string name="action_rate">Bedøm app</string>
-    <string name="action_support">Støt mig</string>
-    <string name="action_feedback">Feedback</string>
+<string name="action_feedback">Feedback</string>
     <string name="action_about">Om</string>
     <string name="action_refresh_widget">Genindlæs widget</string>
     <string name="toolbar_transition_name" translatable="false">toolbar</string>
@@ -302,14 +301,11 @@
     <string name="action_save">Gem</string>
     <string name="settings_visible">Synlig</string>
     <string name="settings_not_visible">Skjult</string>
-    <string name="support_translations_title">Hjælp med oversættelser</string>
-    <string name="support_translations_subtitle">Åbn en pull-anmodning på GitHub</string>
-    <string name="support_website_title">Se mine andre projekter</string>
+<string name="support_website_title">Se mine andre projekter</string>
     <string name="support_website_subtitle">Samme udvikler, mange muligheder</string>
     <string name="error">Ups, noget gik galt!</string>
     <string name="settings_theme_title">Tema</string>
-    <string name="support_main_subtitle">Udviklere har altid brug for meget kaffe</string>
-    <string name="settings_subtitle_dark_theme_light">Lys</string>
+<string name="settings_subtitle_dark_theme_light">Lys</string>
     <string name="settings_subtitle_dark_theme_dark">Mørk</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">Angivet af batterisparefunktionen</string>
     <string name="settings_subtitle_dark_theme_follow_system">Følg systemtemaet</string>
@@ -318,9 +314,7 @@
     <string name="settings_app_version_title">App version</string>
     <string name="settings_title_show_wallpaper">Vis baggrundsbillede</string>
     <string name="support_refresh_widget_subtitle">Tving en genstart af widget-tjenesten</string>
-    <string name="settings_feedback_subtitle">Du er velkommen til at hjælpe med projektet.</string>
-    <string name="settings_feedback_title">Feedback og feature requests</string>
-    <string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
+<string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
     <string name="xiaomi_warning_title">Xiaomi Enheder</string>
     <string name="xiaomi_warning_message">Aktiver tilladelsen til visning af popup-vinduer, når app\'en kører i baggrunden, som findes under "Andre tilladelser" i appindstillingerne. Ellers vil du ikke kunne åbne nogle applikationer ved tryk på widget\'en.</string>
     <string name="action_ignore">Ignorér</string>
@@ -338,16 +332,8 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Vælg applikation</string>
-    <string name="support_main_title">Støt udvikleren</string>
-    <string name="thanks">Tak for støtten!</string>
-    <string name="donation_coffee">En italiensk kaffe</string>
-    <string name="donation_donuts">Nogle glaserede donuts</string>
-    <string name="donation_dinner">En dyr middag</string>
-    <string name="donation_breakfast">En english breakfast</string>
-    <string name="donation_lunch">En hurtig frokost</string>
     <string name="action_show_widget_preview">Vis widget forhåndsvisning</string>
-    <string name="support_dev_subtitle">Dette er et projekt fra en enkelt udvikler,\nså tak for støtten!</string>
-    <string name="settings_title_integrations">Integrationer</string>
+<string name="settings_title_integrations">Integrationer</string>
     <string name="label_count_installed_integrations">%d installerede integrationer</string>
     <string name="nothing">Intet</string>
     <string name="action_dismiss">Afvis</string>

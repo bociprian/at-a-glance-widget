@@ -17,8 +17,8 @@ object Preferences : KotprefModel() {
     var showWeather by booleanPref(key = "PREF_SHOW_WEATHER", default = false)
     var weatherIcon by stringPref(key = "PREF_WEATHER_ICON", default = "")
     var weatherTemp by floatPref(key = "PREF_WEATHER_TEMP", default = 0f)
-    var weatherTempUnit by stringPref(key = "PREF_WEATHER_TEMP_UNIT", default = if (ConfigurationCompat.getLocales(context.resources.configuration)[0].isMetric()) "C" else "F")
-    var weatherRealTempUnit by stringPref(key = "PREF_WEATHER_REAL_TEMP_UNIT", default = if (ConfigurationCompat.getLocales(context.resources.configuration)[0].isMetric()) "C" else "F")
+    var weatherTempUnit by stringPref(key = "PREF_WEATHER_TEMP_UNIT", default = "AUTO")
+    var weatherRealTempUnit by stringPref(key = "PREF_WEATHER_REAL_TEMP_UNIT", default = if (ConfigurationCompat.getLocales(context.resources.configuration)[0]!!.isMetric()) "C" else "F")
     var calendarAllDay by booleanPref(key = "PREF_CALENDAR_ALL_DAY", default = true)
     var calendarFilter by stringPref(key = "PREF_CALENDAR_FILTER", default = "")
 
@@ -35,7 +35,7 @@ object Preferences : KotprefModel() {
     var dateFormat by stringPref(default = "")
     var isDateCapitalize by booleanPref(default = true)
     var isDateUppercase by booleanPref(default = false)
-    var weatherRefreshPeriod by intPref(key = "PREF_WEATHER_REFRESH_PERIOD", default = 1)
+    var weatherRefreshPeriod by intPref(key = "PREF_WEATHER_REFRESH_PERIOD", default = 0)
     var showUntil by intPref(key = "PREF_SHOW_UNTIL", default = 1)
     var calendarAppName by stringPref(key = "PREF_CALENDAR_APP_NAME", default = "")
     var calendarAppPackage by stringPref(key = "PREF_CALENDAR_APP_PACKAGE", default = "")
@@ -46,8 +46,12 @@ object Preferences : KotprefModel() {
     var weatherProviderApiWeatherApi by stringPref(default = "")
     var weatherProviderApiWeatherBit by stringPref(default = "")
     var weatherProviderApiAccuweather by stringPref(default = "")
-    var weatherProvider by intPref(default = if (ConfigurationCompat.getLocales(context.resources.configuration)[0].isMetric()) Constants.WeatherProvider.YR.rawValue else Constants.WeatherProvider.WEATHER_GOV.rawValue)
+    var weatherProvider by intPref(default = Constants.WeatherProvider.OPEN_METEO.rawValue)
+    var weatherPrecipitationType by stringPref(key = "PREF_WEATHER_PRECIPITATION_TYPE", default = "")
+    var weatherPrecipitationMinutes by intPref(key = "PREF_WEATHER_PRECIPITATION_MINUTES", default = -1)
     var weatherProviderError by stringPref(default = "")
+    var yrLastRequestAt by longPref(key = "PREF_YR_LAST_REQUEST_AT", default = 0L)
+    var yrLastRequestLocation by stringPref(key = "PREF_YR_LAST_REQUEST_LOCATION", default = "")
     var weatherProviderLocationError by stringPref(default = "")
     var eventAppName by stringPref(key = "PREF_EVENT_APP_NAME", default = "")
     var eventAppPackage by stringPref(key = "PREF_EVENT_APP_PACKAGE", default = "")
@@ -83,6 +87,7 @@ object Preferences : KotprefModel() {
     var showAMPMIndicator by booleanPref(default = true)
 
     var weatherIconPack by intPref(default = Constants.WeatherIconPack.DEFAULT.rawValue)
+    var weatherOnSeparateLine by booleanPref(default = false)
 
     // Clock
     var altTimezoneLabel by stringPref(default = "")
@@ -123,6 +128,7 @@ object Preferences : KotprefModel() {
 
     // Glance
     var enabledGlanceProviderOrder by stringPref(default = "")
+    var showWeatherAlerts by booleanPref(key = "PREF_SHOW_WEATHER_ALERTS", default = false)
     var customNotes by stringPref(default = "")
     var showNextAlarm by booleanPref(default = false)
     var showBatteryCharging by booleanPref(default = false)

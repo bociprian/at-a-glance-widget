@@ -41,6 +41,9 @@ class GlanceSettingsDialog(val context: Activity, val provider: Constants.Glance
 
     override fun show() {
 
+        // This generic warning slot is populated only by providers that have a real setup issue.
+        binding.warningContainer.isVisible = false
+
         /* TITLE */
         binding.title.text = when (provider) {
             Constants.GlanceProviderId.PLAYING_SONG -> context.getString(R.string.settings_show_music_title)
@@ -51,6 +54,7 @@ class GlanceSettingsDialog(val context: Activity, val provider: Constants.Glance
             Constants.GlanceProviderId.NOTIFICATIONS -> context.getString(R.string.settings_show_notifications_title)
             Constants.GlanceProviderId.GREETINGS -> context.getString(R.string.settings_show_greetings_title)
             Constants.GlanceProviderId.EVENTS -> context.getString(R.string.settings_show_events_as_glance_provider_title)
+            Constants.GlanceProviderId.WEATHER_ALERT -> context.getString(R.string.settings_weather_alert_title)
         }
 
         /* SUBTITLE*/
@@ -63,6 +67,7 @@ class GlanceSettingsDialog(val context: Activity, val provider: Constants.Glance
             Constants.GlanceProviderId.NOTIFICATIONS -> context.getString(R.string.settings_show_notifications_subtitle)
             Constants.GlanceProviderId.GREETINGS -> context.getString(R.string.settings_show_greetings_subtitle)
             Constants.GlanceProviderId.EVENTS -> context.getString(R.string.settings_show_events_as_glance_provider_subtitle)
+            Constants.GlanceProviderId.WEATHER_ALERT -> context.getString(R.string.settings_weather_alert_subtitle)
         }
 
         /* SONG */
@@ -150,6 +155,7 @@ class GlanceSettingsDialog(val context: Activity, val provider: Constants.Glance
             Constants.GlanceProviderId.NOTIFICATIONS -> Preferences.showNotifications
             Constants.GlanceProviderId.GREETINGS -> Preferences.showGreetings
             Constants.GlanceProviderId.EVENTS -> Preferences.showEventsAsGlanceProvider
+            Constants.GlanceProviderId.WEATHER_ALERT -> Preferences.showWeatherAlerts
         })
 
         var job: Job? = null
@@ -207,6 +213,18 @@ class GlanceSettingsDialog(val context: Activity, val provider: Constants.Glance
                         }
                         Constants.GlanceProviderId.EVENTS -> {
                             Preferences.showEventsAsGlanceProvider = isChecked
+                        }
+                        Constants.GlanceProviderId.WEATHER_ALERT -> {
+                            Preferences.showWeatherAlerts = isChecked
+                            if (isChecked && Preferences.showWeather && Preferences.customLocationLat.isNotBlank() && Preferences.customLocationLon.isNotBlank()) {
+                                GlobalScope.launch(Dispatchers.IO) {
+                                    com.tommasoberlose.anotherwidget.helpers.WeatherHelper.updateWeather(context.applicationContext)
+                                }
+                            } else if (!isChecked) {
+                                Preferences.weatherPrecipitationType = ""
+                                Preferences.weatherPrecipitationMinutes = -1
+                            }
+                            com.tommasoberlose.anotherwidget.ui.widgets.MainWidget.updateWidget(context.applicationContext)
                         }
                         else -> {
                         }

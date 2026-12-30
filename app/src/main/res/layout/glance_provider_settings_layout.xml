@@ -90,7 +90,7 @@
                     android:textAlignment="viewStart"
                     android:textColor="@color/errorColorText"
                     android:id="@+id/warning_title"
-                    android:text="Errore"/>
+                    android:text="@string/error_label"/>
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"

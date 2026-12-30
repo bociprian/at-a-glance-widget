@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Another Widget</string>
+    <string name="app_name" translatable="false">At A Glance Widget</string>
     <string name="add_widget">Añadir</string>
 
     <!-- Display -->
@@ -165,7 +165,7 @@
     <string name="weather_provider_error_generic">Algo salió mal, verifica la configuración del proveedor del clima.</string>
     <string name="api_key_required_message">Cuenta requerida</string>
     <string name="us_only_message">Solo EEUU</string>
-    <string name="celsius_only_message">Solo Unidad Métrica</string>
+    <string name="celsius_only_message">Datos en Celsius; conversión automática de unidades</string>
     <string name="weather_select_a_provider">Seleccionar un proveedor</string>
     <string name="weather_provider_activity_subtitle">Elige un proveedor del clima de la lista.\nAlgunos proveedores necesitan una cuenta personal gratuita,\npero suelen ser más precisos.</string>
 
@@ -259,8 +259,7 @@
     <!-- Settings -->
     <string name="action_share">Compartir</string>
     <string name="action_rate">Calificar app</string>
-    <string name="action_support">Apóyame</string>
-    <string name="action_feedback">Comentarios</string>
+<string name="action_feedback">Comentarios</string>
     <string name="action_about">Acerca de</string>
     <string name="action_refresh_widget">Refrescar widget</string>
     <string name="error_opening_uri">Error abriendo la URL: Link copiado al portapapeles.</string>
@@ -270,14 +269,11 @@
     <string name="action_save">Guardar</string>
     <string name="settings_visible">Visible</string>
     <string name="settings_not_visible">Oculto</string>
-    <string name="support_translations_title">Ayuda con las traducciones</string>
-    <string name="support_translations_subtitle">Abre un pull request en GitHub</string>
-    <string name="support_website_title">Revisa mis otros proyectos</string>
+<string name="support_website_title">Revisa mis otros proyectos</string>
     <string name="support_website_subtitle">Mismo desarrollador, muchas posibilidades</string>
     <string name="error">Ups, algo salió mal!</string>
     <string name="settings_theme_title">Tema</string>
-    <string name="support_main_subtitle">Los desarrolladorres siempre necesitan mucho café</string>
-    <string name="settings_subtitle_dark_theme_light">Claro</string>
+<string name="settings_subtitle_dark_theme_light">Claro</string>
     <string name="settings_subtitle_dark_theme_dark">Oscuro</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">Según el Ahorrador de Batería</string>
     <string name="settings_subtitle_dark_theme_follow_system">Seguir el tema del sistema</string>
@@ -286,9 +282,7 @@
     <string name="settings_app_version_title">Versión de la app</string>
     <string name="settings_title_show_wallpaper">Mostrar fondo de pantalla</string>
     <string name="support_refresh_widget_subtitle">Forzar el reinicio del servicio del widget</string>
-    <string name="settings_feedback_subtitle">Este es un proyecto de código abierto, siéntete libre de ayudar.</string>
-    <string name="settings_feedback_title">Comentarios y solicitudes de funciones</string>
-    <string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
+<string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
     <string name="xiaomi_warning_title">Dispositivos Xiaomi</string>
     <string name="xiaomi_warning_message">Habilita el permiso para mostrar ventanas emergentes mientras está ejecutándose en segundo plano dentro de la sección "Otros permisos" en la app de ajustes. De lo contrario, no podrás abrir ninguna aplicación tocando en el widget.</string>
     <string name="action_ignore">Ignorar</string>
@@ -306,16 +300,8 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Elegir aplicación</string>
-    <string name="support_main_title">Apoya al desarrollador</string>
-    <string name="thanks">Gracias por apoyarme!</string>
-    <string name="donation_coffee">Un café italiano</string>
-    <string name="donation_donuts">Unas donas glaceadas</string>
-    <string name="donation_dinner">Una cena cara</string>
-    <string name="donation_breakfast">Un desayuno británico</string>
-    <string name="donation_lunch">Un almuerzo rápido</string>
     <string name="action_show_widget_preview">Mostrar vista previa del widget</string>
-    <string name="support_dev_subtitle">Este es un proyecto de un único desarrollador,\nasí que gracias por el apoyo!</string>
-    <string name="settings_title_integrations">Integraciones</string>
+<string name="settings_title_integrations">Integraciones</string>
     <string name="label_count_installed_integrations">%d integraciones instaladas</string>
     <string name="nothing">Nada</string>
     <string name="action_dismiss">Descartar</string>

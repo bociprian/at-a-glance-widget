@@ -97,14 +97,17 @@ object GreetingsHelper {
         return hour < 9 || hour >= 19
     }
 
+    internal fun greetingArrayForHour(hour: Int): Int? = when {
+        hour in 5..8 -> R.array.morning_greetings
+        hour in 19..21 -> R.array.evening_greetings
+        hour >= 22 || hour < 5 -> R.array.night_greetings
+        else -> null
+    }
+
     fun getRandomString(context: Context): String {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val array = when {
-            hour in 5..8 -> context.resources.getStringArray(R.array.morning_greetings)
-            hour in 19..21 -> context.resources.getStringArray(R.array.evening_greetings)
-            hour >= 22 && hour < 5 -> context.resources.getStringArray(R.array.night_greetings)
-            else -> emptyArray()
-        }
+        val arrayResource = greetingArrayForHour(hour) ?: return ""
+        val array = context.resources.getStringArray(arrayResource)
         return if (array.isNotEmpty()) array[Random().nextInt(array.size)] else ""
     }
 }

@@ -23,8 +23,10 @@ import com.karumi.dexter.listener.multi.MultiplePermissionsListener
 import com.tommasoberlose.anotherwidget.databinding.ActivityCustomLocationBinding
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.CustomLocationViewModel
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
 
 class CustomLocationActivity : AppCompatActivity() {
 
@@ -38,44 +40,51 @@ class CustomLocationActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this).get(CustomLocationViewModel::class.java)
         binding = ActivityCustomLocationBinding.inflate(layoutInflater)
 
-
         binding.listView.setHasFixedSize(true)
-        val mLayoutManager = LinearLayoutManager(this)
-        binding.listView.layoutManager = mLayoutManager
+        binding.listView.layoutManager = LinearLayoutManager(this)
 
         adapter = SlimAdapter.create()
         adapter
-            .register<String>(R.layout.custom_location_item) { _, injector ->
-                injector
-                    .text(R.id.text, getString(R.string.custom_location_gps))
-                    .clicked(R.id.text) {
-                        requirePermission()
-                    }
-            }
-            .register<Address>(R.layout.custom_location_item) { item, injector ->
-                injector.text(R.id.text, item.getAddressLine(0) ?: "")
-                injector.clicked(R.id.item) {
-                    Preferences.bulk {
-                        customLocationLat = item.latitude.toString()
-                        customLocationLon = item.longitude.toString()
-                        customLocationAdd = item.getAddressLine(0) ?: ""
-                        setResult(Activity.RESULT_OK)
-                        finish()
-                    }
+            // 1. Registration for the "GPS" option (String)
+            .register<String>(R.layout.custom_location_item, object : SlimInjector<String?> {
+                override fun onInject(data: String?, injector: IViewInjector<*>?) {
+                    val context = this@CustomLocationActivity
+                    injector?.text(R.id.text, context.getString(R.string.custom_location_gps))
+                        ?.clicked(R.id.text) {
+                            context.requirePermission()
+                        }
                 }
-            }
+            })
+            // 2. Registration for search results (Address)
+            .register<Address>(R.layout.custom_location_item, object : SlimInjector<Address?> {
+                override fun onInject(data: Address?, injector: IViewInjector<*>?) {
+                    val item = data ?: return
+                    val context = this@CustomLocationActivity
+
+                    injector?.text(R.id.text, item.getAddressLine(0) ?: "")
+                        ?.clicked(R.id.item) {
+                            Preferences.bulk {
+                                customLocationLat = item.latitude.toString()
+                                customLocationLon = item.longitude.toString()
+                                customLocationAdd = item.getAddressLine(0) ?: ""
+                            }
+                            context.setResult(Activity.RESULT_OK)
+                            context.finish()
+                        }
+                }
+            })
             .attachTo(binding.listView)
 
-
-        viewModel.addresses.observe(this, Observer {
-            adapter.updateData(listOf("Default") + it)
-        })
+        // UI Observation
+        viewModel.addresses.observe(this) { addresses ->
+            // Combine the GPS entry with the results and convert to MutableList
+            val combinedList = (listOf("GPS_ENTRY") + (addresses ?: emptyList())).toMutableList()
+            adapter.updateData(combinedList.toMutableList())
+        }
 
         setupListener()
         subscribeUi(binding, viewModel)
-
         binding.location.requestFocus()
-
         setContentView(binding.root)
     }
 
@@ -86,7 +95,7 @@ class CustomLocationActivity : AppCompatActivity() {
         binding.lifecycleOwner = this
 
         viewModel.addresses.observe(this, Observer {
-            adapter.updateData(listOf("Default") + it)
+            adapter.updateData((listOf("Default") + it).toMutableList())
             binding.loader.visibility = View.INVISIBLE
         })
 

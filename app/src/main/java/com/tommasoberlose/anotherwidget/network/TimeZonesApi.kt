@@ -33,6 +33,10 @@ class TimeZonesApi(val context: Context) {
                     ex.printStackTrace()
                 }
             }
+
+            else -> {
+                Log.d("ciao", "error" + response.toString())
+            }
         }
 
         return id

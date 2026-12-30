@@ -17,7 +17,9 @@ import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.helpers.ActiveNotificationsHelper
 import com.tommasoberlose.anotherwidget.ui.viewmodels.tabs.AppNotificationsViewModel
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimInjector
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
 
 
 class AppNotificationsFilterActivity : AppCompatActivity() {
@@ -37,29 +39,33 @@ class AppNotificationsFilterActivity : AppCompatActivity() {
         binding.listView.layoutManager = mLayoutManager
 
         adapter = SlimAdapter.create()
-        adapter
-            .register<ResolveInfo>(R.layout.application_info_layout) { item, injector ->
+        adapter.register<ResolveInfo>(R.layout.application_info_layout, object : SlimInjector<ResolveInfo?> {
+            override fun onInject(data: ResolveInfo?, injector: IViewInjector<*>?) {
+                val item = data ?: return
+                val pm = viewModel.pm // Assuming this is available in the outer scope
+
                 injector
-                    .text(R.id.text, item.loadLabel(viewModel.pm))
-                    .with<ImageView>(R.id.icon) {
-                        Glide
-                            .with(this)
-                            .load(item.loadIcon(viewModel.pm))
+                    ?.text(R.id.text, item.loadLabel(pm))
+                    ?.with<ImageView>(R.id.icon, IViewInjector.Action { view ->
+                        // Use 'this@YourActivityName' to give Glide the correct context
+                        Glide.with(this@AppNotificationsFilterActivity)
+                            .load(item.loadIcon(pm))
                             .centerCrop()
-                            .into(it)
-                    }
-                    .visible(R.id.checkBox)
-                    .clicked(R.id.item) {
+                            .into(view!!)
+                    })
+                    ?.visible(R.id.checkBox)
+                    ?.clicked(R.id.item) {
                         toggleApp(item)
-                        adapter.notifyItemRangeChanged(0, adapter.data.size)
+                        // Use ?.size on data since it's nullable
+                        adapter.notifyItemRangeChanged(0, adapter.data?.size ?: 0)
                     }
-                    .clicked(R.id.checkBox) {
+                    ?.clicked(R.id.checkBox) {
                         toggleApp(item)
-                        adapter.notifyItemRangeChanged(0, adapter.data.size)
+                        adapter.notifyItemRangeChanged(0, adapter.data?.size ?: 0)
                     }
-                    .checked(R.id.checkBox, ActiveNotificationsHelper.isAppAccepted(item.activityInfo.packageName))
+                    ?.checked(R.id.checkBox, ActiveNotificationsHelper.isAppAccepted(item.activityInfo.packageName))
             }
-            .attachTo(binding.listView)
+        }).attachTo(binding.listView)
 
         setupListener()
         subscribeUi(binding, viewModel)
@@ -117,7 +123,7 @@ class AppNotificationsFilterActivity : AppCompatActivity() {
 
 
                 withContext(Dispatchers.Main) {
-                    adapter.updateData(filteredList)
+                    adapter.updateData(filteredList.toMutableList())
                     binding.loader.visibility = View.INVISIBLE
                 }
             }

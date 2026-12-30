@@ -2,6 +2,7 @@ package com.tommasoberlose.anotherwidget.helpers
 
 import android.Manifest
 import android.content.Context
+import androidx.core.os.ConfigurationCompat
 import com.chibatching.kotpref.Kotpref
 import com.tommasoberlose.anotherwidget.R
 import com.tommasoberlose.anotherwidget.global.Constants
@@ -11,6 +12,8 @@ import com.tommasoberlose.anotherwidget.services.LocationService
 import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
 import com.tommasoberlose.anotherwidget.utils.checkGrantedPermission
 import com.tommasoberlose.anotherwidget.utils.isDarkTheme
+import com.tommasoberlose.anotherwidget.utils.isMetric
+import java.util.Locale
 
 
 /**
@@ -18,6 +21,16 @@ import com.tommasoberlose.anotherwidget.utils.isDarkTheme
  */
 
 object WeatherHelper {
+
+    /** Resolves the saved override or follows the OS-configured locale region in automatic mode. */
+    fun getTemperatureUnit(context: Context): String = when (Preferences.weatherTempUnit) {
+        "C", "F" -> Preferences.weatherTempUnit
+        else -> if (ConfigurationCompat.getLocales(context.resources.configuration)[0]!!.isMetric()) "C" else "F"
+    }
+
+    /** A network response is usable only while its captured unit is still selected. */
+    fun isWeatherUnitStillSelected(requestedUnit: String, selectedUnit: String): Boolean =
+        requestedUnit == selectedUnit
 
     suspend fun updateWeather(context: Context) {
         Kotpref.init(context)
@@ -45,6 +58,8 @@ object WeatherHelper {
             Constants.WeatherProvider.ACCUWEATHER -> R.string.settings_weather_provider_accuweather
             Constants.WeatherProvider.WEATHER_GOV -> R.string.settings_weather_provider_weather_gov
             Constants.WeatherProvider.YR -> R.string.settings_weather_provider_yr
+            Constants.WeatherProvider.OPEN_METEO -> R.string.settings_weather_provider_open_meteo
+            Constants.WeatherProvider.BRIGHT_SKY -> R.string.settings_weather_provider_bright_sky
         })
     }
 
@@ -57,6 +72,8 @@ object WeatherHelper {
             Constants.WeatherProvider.ACCUWEATHER -> R.string.weather_provider_info_accuweather_title
             Constants.WeatherProvider.WEATHER_GOV -> R.string.weather_provider_info_weather_gov_title
             Constants.WeatherProvider.YR -> R.string.weather_provider_info_yr_title
+            Constants.WeatherProvider.OPEN_METEO -> R.string.weather_provider_info_open_meteo_title
+            Constants.WeatherProvider.BRIGHT_SKY -> R.string.weather_provider_info_bright_sky_title
             else -> R.string.nothing
         })
     }
@@ -70,6 +87,8 @@ object WeatherHelper {
             Constants.WeatherProvider.ACCUWEATHER -> R.string.weather_provider_info_accuweather_subtitle
             Constants.WeatherProvider.WEATHER_GOV -> R.string.weather_provider_info_weather_gov_subtitle
             Constants.WeatherProvider.YR -> R.string.weather_provider_info_yr_subtitle
+            Constants.WeatherProvider.OPEN_METEO -> R.string.weather_provider_info_open_meteo_subtitle
+            Constants.WeatherProvider.BRIGHT_SKY -> R.string.weather_provider_info_bright_sky_subtitle
             else -> R.string.nothing
         })
     }
@@ -81,8 +100,10 @@ object WeatherHelper {
             Constants.WeatherProvider.WEATHER_API -> "https://www.weatherapi.com/login.aspx"
             Constants.WeatherProvider.HERE -> "https://developer.here.com/login"
             Constants.WeatherProvider.ACCUWEATHER -> "https://developer.accuweather.com/user/login"
-            Constants.WeatherProvider.WEATHER_GOV -> "http://www.weather.gov/"
+            Constants.WeatherProvider.WEATHER_GOV -> "https://www.weather.gov/"
             Constants.WeatherProvider.YR -> "https://www.yr.no/"
+            Constants.WeatherProvider.OPEN_METEO -> "https://open-meteo.com/"
+            Constants.WeatherProvider.BRIGHT_SKY -> "https://brightsky.dev/"
             else -> ""
         }
     }
@@ -95,7 +116,9 @@ object WeatherHelper {
         Constants.WeatherProvider.ACCUWEATHER -> true
 
         Constants.WeatherProvider.WEATHER_GOV,
-        Constants.WeatherProvider.YR -> false
+        Constants.WeatherProvider.YR,
+        Constants.WeatherProvider.OPEN_METEO,
+        Constants.WeatherProvider.BRIGHT_SKY -> false
         else -> true
     }
 
@@ -110,7 +133,67 @@ object WeatherHelper {
         else -> ""
     }
 
+    fun getWeatherIconPackName(context: Context, style: Int = Preferences.weatherIconPack): String = when (style) {
+        Constants.WeatherIconPack.GOOGLE_NEWS.rawValue -> context.getString(R.string.weather_icon_pack_google_news)
+        Constants.WeatherIconPack.WHITE_OUTLINE.rawValue -> context.getString(R.string.weather_icon_pack_white_outline)
+        Constants.WeatherIconPack.COLOR_OUTLINE.rawValue -> context.getString(R.string.weather_icon_pack_color_outline)
+        else -> context.getString(R.string.settings_weather_icon_pack_default).format(style + 1)
+    }
+
+    internal fun getBrightSkyIcon(icon: String?, isDaytime: Boolean): String {
+        return when (icon?.lowercase(Locale.ROOT)) {
+            "clear-day" -> "01d"
+            "clear-night" -> "01n"
+            "partly-cloudy-day" -> "02d"
+            "partly-cloudy-night" -> "02n"
+            "cloudy" -> if (isDaytime) "03d" else "03n"
+            "fog" -> if (isDaytime) "50d" else "50n"
+            "rain" -> if (isDaytime) "10d" else "10n"
+            "sleet", "snow", "hail" -> if (isDaytime) "13d" else "13n"
+            "thunderstorm" -> if (isDaytime) "11d" else "11n"
+            else -> if (isDaytime) "03d" else "03n"
+        }
+    }
+
+    internal fun getOutlineWeatherIconResource(icon: String, style: Int): Int? {
+        val suffix = when (icon) {
+            "01d" -> "clear_day"
+            "01n" -> "clear_night"
+            "02d" -> "partly_day"
+            "02n" -> "partly_night"
+            "03d", "03n" -> "partly_cloudy"
+            "04d", "04n" -> "cloudy"
+            "09d", "09n", "10d", "10n" -> "rain"
+            "11d", "11n" -> "thunder"
+            "13d", "13n" -> "snow"
+            "50d", "50n" -> "fog"
+            "80d", "80n" -> "wind"
+            "81d", "81n" -> "sleet"
+            "82d", "82n" -> "fog"
+            else -> return null
+        }
+        val colored = style == Constants.WeatherIconPack.COLOR_OUTLINE.rawValue
+        return when (suffix) {
+            "clear_day" -> if (colored) R.drawable.weather_color_clear_day else R.drawable.weather_outline_clear_day
+            "clear_night" -> if (colored) R.drawable.weather_color_clear_night else R.drawable.weather_outline_clear_night
+            "partly_day" -> if (colored) R.drawable.weather_color_partly_day else R.drawable.weather_outline_partly_day
+            "partly_night" -> if (colored) R.drawable.weather_color_partly_night else R.drawable.weather_outline_partly_night
+            "partly_cloudy" -> if (colored) R.drawable.weather_color_partly_day else R.drawable.weather_outline_partly_day
+            "cloudy" -> if (colored) R.drawable.weather_color_cloudy else R.drawable.weather_outline_cloudy
+            "rain" -> if (colored) R.drawable.weather_color_rain else R.drawable.weather_outline_rain
+            "thunder" -> if (colored) R.drawable.weather_color_thunder else R.drawable.weather_outline_thunder
+            "snow" -> if (colored) R.drawable.weather_color_snow else R.drawable.weather_outline_snow
+            "fog" -> if (colored) R.drawable.weather_color_fog else R.drawable.weather_outline_fog
+            "wind" -> if (colored) R.drawable.weather_color_wind else R.drawable.weather_outline_wind
+            "sleet" -> if (colored) R.drawable.weather_color_sleet else R.drawable.weather_outline_sleet
+            else -> null
+        }
+    }
+
     fun getWeatherIconResource(context: Context, icon: String, style: Int = Preferences.weatherIconPack): Int {
+        if (style == Constants.WeatherIconPack.WHITE_OUTLINE.rawValue || style == Constants.WeatherIconPack.COLOR_OUTLINE.rawValue) {
+            getOutlineWeatherIconResource(icon, style)?.let { return it }
+        }
         return when (icon) {
             "01d" -> {
                 when (style) {
@@ -435,6 +518,20 @@ object WeatherHelper {
         1276 -> "09"
         1279 -> "13"
         1282 -> "13"
+        else -> ""
+    } + if (isDaytime) "d" else "n"
+
+    fun getOpenMeteoIcon(weatherCode: Int, isDaytime: Boolean): String = when (weatherCode) {
+        0 -> "01"
+        1, 2 -> "02"
+        3 -> "04"
+        45, 48 -> "50"
+        51, 53, 55, 56, 57 -> "10"
+        61, 63, 65 -> "10"
+        66, 67 -> "81"
+        71, 73, 75, 77, 85, 86 -> "13"
+        80, 81, 82 -> "10"
+        95, 96, 99 -> "11"
         else -> ""
     } + if (isDaytime) "d" else "n"
 

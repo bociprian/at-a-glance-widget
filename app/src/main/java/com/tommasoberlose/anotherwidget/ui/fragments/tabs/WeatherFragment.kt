@@ -113,8 +113,11 @@ class WeatherFragment : Fragment() {
 
         viewModel.weatherTempUnit.observe(viewLifecycleOwner) {
             maintainScrollPosition {
-                binding.tempUnit.text =
-                    if (it == "F") getString(R.string.fahrenheit) else getString(R.string.celsius)
+                binding.tempUnit.text = when (it) {
+                    "F" -> getString(R.string.fahrenheit)
+                    "C" -> getString(R.string.celsius)
+                    else -> getString(R.string.weather_unit_auto)
+                }
             }
             checkLocationPermission()
         }
@@ -126,9 +129,17 @@ class WeatherFragment : Fragment() {
             checkLocationPermission()
         }
 
+        viewModel.weatherOnSeparateLine.observe(viewLifecycleOwner) {
+            maintainScrollPosition {
+                binding.labelWeatherPosition.text = getString(
+                    if (it) R.string.settings_weather_position_below else R.string.settings_weather_position_inline
+                )
+            }
+        }
+
         viewModel.weatherIconPack.observe(viewLifecycleOwner) {
             maintainScrollPosition {
-                binding.labelWeatherIconPack.text = getString(R.string.settings_weather_icon_pack_default).format((it + 1))
+                binding.labelWeatherIconPack.text = WeatherHelper.getWeatherIconPackName(requireContext(), it)
             }
             checkLocationPermission()
         }
@@ -173,15 +184,32 @@ class WeatherFragment : Fragment() {
 
         binding.actionChangeUnit.setOnClickListener {
             BottomSheetMenu<String>(requireContext(), header = getString(R.string.settings_unit_title)).setSelectedValue(Preferences.weatherTempUnit)
+                .addItem(getString(R.string.weather_unit_auto), "AUTO")
                 .addItem(getString(R.string.fahrenheit), "F")
                 .addItem(getString(R.string.celsius), "C")
                 .addOnSelectItemListener { value ->
                     if (value != Preferences.weatherTempUnit) {
+                        // Persist the new choice before starting the request so the provider
+                        // snapshots the intended unit, not the previous selection.
+                        Preferences.weatherTempUnit = value
+                        val appContext = requireContext().applicationContext
                         viewLifecycleOwner.lifecycleScope.launch {
-                            WeatherHelper.updateWeather(requireContext())
+                            WeatherHelper.updateWeather(appContext)
                         }
                     }
-                    Preferences.weatherTempUnit = value
+                }.show()
+        }
+
+        binding.actionWeatherPosition.setOnClickListener {
+            BottomSheetMenu<Boolean>(
+                requireContext(),
+                header = getString(R.string.settings_weather_position_title)
+            ).setSelectedValue(Preferences.weatherOnSeparateLine)
+                .addItem(getString(R.string.settings_weather_position_inline), false)
+                .addItem(getString(R.string.settings_weather_position_below), true)
+                .addOnSelectItemListener { value ->
+                    Preferences.weatherOnSeparateLine = value
+                    MainWidget.updateWidget(requireContext())
                 }.show()
         }
 

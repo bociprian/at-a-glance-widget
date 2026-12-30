@@ -3,6 +3,7 @@ package com.tommasoberlose.anotherwidget.components
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.PorterDuff
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -26,7 +27,9 @@ import com.warkiz.widget.IndicatorSeekBar
 import com.warkiz.widget.OnSeekChangeListener
 import com.warkiz.widget.SeekParams
 import kotlinx.coroutines.*
-import net.idik.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.SlimAdapter
+import de.derteufel.lib.slimadapter.viewinjector.IViewInjector
+import de.derteufel.lib.slimadapter.SlimInjector
 
 class BottomSheetColorPicker(
     context: Context,
@@ -40,9 +43,9 @@ class BottomSheetColorPicker(
     private val hideCopyPaste: Boolean = false,
 ) : BottomSheetDialog(context, R.style.BottomSheetDialogTheme) {
 
-    private var loadingJobs: ArrayList<Job> = ArrayList()
     private lateinit var adapter: SlimAdapter
     private var alphaDebouncing: Job? = null
+    private val uiScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     private var binding: BottomSheetMenuHorBinding = BottomSheetMenuHorBinding.inflate(LayoutInflater.from(context))
     private var listBinding: BottomSheetMenuListBinding = BottomSheetMenuListBinding.inflate(LayoutInflater.from(context))
@@ -59,17 +62,23 @@ class BottomSheetColorPicker(
         } else {
             binding.actionContainer.isVisible = true
             binding.actionCopy.setOnClickListener {
-                context.copyToClipboard(getSelected?.invoke(), alpha)
+                context.copyToClipboard(getSelected?.invoke() ?: Color.BLACK, alpha)
             }
             binding.actionPaste.setOnClickListener {
-                context.pasteFromClipboard { color, alpha ->
-                    binding.alphaSelector.setProgress(alpha.toIntValue().toFloat())
+                context.pasteFromClipboard { color, alphaValue ->
+                    binding.alphaSelector.setProgress(alphaValue.toIntValue().toFloat())
 
-                    adapter.notifyItemChanged(adapter.data.indexOf(getSelected?.invoke()))
+                    val currentSelected = getSelected?.invoke()
+                    val oldIdx = adapter.data?.indexOf(currentSelected) ?: -1
                     onColorSelected?.invoke(Color.parseColor(color))
-                    val idx = colors.toList().indexOf(getSelected?.invoke())
-                    adapter.notifyItemChanged(idx)
-                    (listBinding.root.layoutManager as GridLayoutManager).scrollToPositionWithOffset(idx,0)
+
+                    val newSelected = getSelected?.invoke()
+                    val newIdx = colors.toList().indexOf(newSelected)
+
+                    if (oldIdx != -1) adapter.notifyItemChanged(oldIdx)
+                    if (newIdx != -1) adapter.notifyItemChanged(newIdx)
+
+                    (listBinding.root.layoutManager as? GridLayoutManager)?.scrollToPositionWithOffset(newIdx, 0)
                 }
             }
             binding.actionPaste.isVisible = context.isClipboardColor()
@@ -78,86 +87,83 @@ class BottomSheetColorPicker(
         // Alpha
         binding.alphaSelectorContainer.isVisible = showAlphaSelector
         binding.alphaSelector.setProgress(alpha.toFloat())
-        binding.textAlpha.text = "%s: %s%%".format(context.getString(R.string.alpha), alpha)
+        val alphaLabel = context.getString(R.string.alpha)
+        binding.textAlpha.text = "$alphaLabel: $alpha%"
+
         binding.alphaSelector.onSeekChangeListener = object : OnSeekChangeListener {
             override fun onSeeking(seekParams: SeekParams?) {
                 seekParams?.let {
-                    binding.textAlpha.text =
-                        "%s: %s%%".format(context.getString(R.string.alpha), it.progress)
+                    binding.textAlpha.text = "$alphaLabel: ${it.progress}%"
                     alphaDebouncing?.cancel()
-                    alphaDebouncing = GlobalScope.launch(Dispatchers.IO) {
+                    alphaDebouncing = uiScope.launch {
                         delay(150)
-                        withContext(Dispatchers.Main) {
-                            onAlphaChangeListener?.invoke(it.progress)
-                        }
+                        onAlphaChangeListener?.invoke(it.progress)
                     }
                 }
             }
-            override fun onStartTrackingTouch(seekBar: IndicatorSeekBar?) {
-            }
-            override fun onStopTrackingTouch(seekBar: IndicatorSeekBar?) {
-            }
+            override fun onStartTrackingTouch(seekBar: IndicatorSeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: IndicatorSeekBar?) {}
         }
 
-        // List
+        // List Setup
         adapter = SlimAdapter.create()
+        listBinding.root.setHasFixedSize(true)
+        listBinding.root.layoutManager = GridLayoutManager(context, 6)
 
-        loadingJobs.add(GlobalScope.launch(Dispatchers.IO) {
-            listBinding.root.setHasFixedSize(true)
-            val mLayoutManager = GridLayoutManager(context, 6)
-            listBinding.root.layoutManager = mLayoutManager
+        adapter.register<Int>(R.layout.color_picker_menu_item, object : SlimInjector<Int?> {
+            override fun onInject(data: Int?, injector: IViewInjector<*>?) {
+                // If data is null, we can't color anything, so we just stop
+                val color = data ?: return
 
-            adapter
-                .register<Int>(R.layout.color_picker_menu_item) { item, injector ->
-                    injector
-                        .with<MaterialCardView>(R.id.color) {
-                            it.setCardBackgroundColor(ColorStateList.valueOf(item))
-                            it.strokeWidth = if ((colors.indexOf(item) == 0 && !context.isDarkTheme()) || (colors.indexOf(item) == 10 && context.isDarkTheme())) 2 else 0
+                injector?.with<MaterialCardView>(R.id.color, IViewInjector.Action { view ->
+                    view?.setCardBackgroundColor(ColorStateList.valueOf(color))
+                    val itemIdx = colors.indexOf(color)
+                    view?.strokeWidth = if ((itemIdx == 0 && !context.isDarkTheme()) ||
+                        (itemIdx == 10 && context.isDarkTheme())) 2 else 0
+                })
+                    ?.with<AppCompatImageView>(R.id.check, IViewInjector.Action { view ->
+                        val isSelected = getSelected?.invoke() == color
+                        view?.isVisible = isSelected
+                        if (isSelected) {
+                            val colorRes = if (color.isColorDark()) android.R.color.white else android.R.color.black
+                            view?.setColorFilter(ContextCompat.getColor(context, colorRes), android.graphics.PorterDuff.Mode.MULTIPLY)
                         }
-                        .with<AppCompatImageView>(R.id.check) {
-                            if (getSelected?.invoke() == item) {
-                                it.setColorFilter(
-                                    ContextCompat.getColor(
-                                        context,
-                                        if (item.isColorDark()) android.R.color.white else android.R.color.black
-                                    ),
-                                    android.graphics.PorterDuff.Mode.MULTIPLY
-                                )
-                                it.isVisible = true
-                            } else {
-                                it.isVisible = false
-                            }
-                        }
-                        .clicked(R.id.color) {
-                            adapter.notifyItemChanged(adapter.data.indexOf(getSelected?.invoke()))
-                            onColorSelected?.invoke(item)
-                            val position = adapter.data.indexOf(item)
-                            adapter.notifyItemChanged(position)
-                            (listBinding.root.layoutManager as GridLayoutManager).scrollToPositionWithOffset(position,0)
-                        }
-                }
-                .attachTo(listBinding.root)
+                    })
+                    ?.clicked(R.id.color) {
+                        val oldSelected = getSelected?.invoke()
+                        onColorSelected?.invoke(color)
 
-            adapter.updateData(colors.toList())
+                        val oldPos = adapter.data?.indexOf(oldSelected) ?: -1
+                        val newPos = adapter.data?.indexOf(color) ?: -1
 
-            withContext(Dispatchers.Main) {
-                binding.loader.isVisible = false
-                binding.listContainer.addView(listBinding.root)
-                this@BottomSheetColorPicker.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-                binding.listContainer.isVisible = true
-
-                val idx = colors.toList().indexOf(getSelected?.invoke())
-                (listBinding.root.layoutManager as GridLayoutManager).scrollToPositionWithOffset(idx,0)
+                        if (oldPos != -1) adapter.notifyItemChanged(oldPos)
+                        if (newPos != -1) adapter.notifyItemChanged(newPos)
+                    }
             }
-        })
+        }).attachTo(listBinding.root)
+
+        adapter.updateData(colors.toMutableList())
+
+        // UI Finalization
+        binding.loader.isVisible = false
+        if (listBinding.root.parent == null) {
+            binding.listContainer.addView(listBinding.root)
+        }
+        binding.listContainer.isVisible = true
+        this.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+
+        val initialIdx = colors.toList().indexOf(getSelected?.invoke())
+        if (initialIdx != -1) {
+            (listBinding.root.layoutManager as? GridLayoutManager)?.scrollToPositionWithOffset(initialIdx, 0)
+        }
 
         setContentView(binding.root)
         super.show()
     }
 
     override fun onStop() {
-        loadingJobs.forEach { it.cancel() }
+        alphaDebouncing?.cancel()
+        uiScope.cancel()
         super.onStop()
     }
-
 }

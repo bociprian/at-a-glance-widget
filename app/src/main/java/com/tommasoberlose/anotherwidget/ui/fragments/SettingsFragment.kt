@@ -32,7 +32,7 @@ import com.tommasoberlose.anotherwidget.helpers.MediaPlayerHelper
 import com.tommasoberlose.anotherwidget.helpers.WeatherHelper
 import com.tommasoberlose.anotherwidget.ui.activities.settings.IntegrationsActivity
 import com.tommasoberlose.anotherwidget.ui.activities.MainActivity
-import com.tommasoberlose.anotherwidget.ui.activities.settings.SupportDevActivity
+import com.tommasoberlose.anotherwidget.ui.activities.settings.ProjectCreditsActivity
 import com.tommasoberlose.anotherwidget.ui.viewmodels.MainViewModel
 import com.tommasoberlose.anotherwidget.utils.checkGrantedPermission
 import com.tommasoberlose.anotherwidget.utils.ignoreExceptions
@@ -182,7 +182,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.actionTranslate.setOnClickListener {
-            requireActivity().openURI("https://github.com/tommasoberlose/another-widget/blob/master/app/src/main/res/values/strings.xml")
+            requireActivity().openURI("https://github.com/nascentt/at-a-glance-widget/tree/main/app/src/main/res")
         }
 
         binding.actionWebsite.setOnClickListener {
@@ -190,7 +190,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.actionFeedback.setOnClickListener {
-            requireActivity().openURI("https://github.com/tommasoberlose/another-widget/issues")
+            requireActivity().openURI("https://github.com/nascentt/at-a-glance-widget/issues")
         }
 
         binding.actionPrivacyPolicy.setOnClickListener {
@@ -198,7 +198,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.actionHelpDev.setOnClickListener {
-            startActivity(Intent(requireContext(), SupportDevActivity::class.java))
+            startActivity(Intent(requireContext(), ProjectCreditsActivity::class.java))
         }
 
         binding.actionRefreshWidget.setOnClickListener {

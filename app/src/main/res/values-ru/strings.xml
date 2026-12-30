@@ -147,8 +147,7 @@
     <!-- Settings -->
     <string name="action_share">Поделиться</string>
     <string name="action_rate">Оценить приложение</string>
-    <string name="action_support">Поддержите меня</string>
-    <string name="action_feedback">Обратная связь</string>
+<string name="action_feedback">Обратная связь</string>
     <string name="action_about">О разработчике</string>
     <string name="action_refresh_widget">Обновить виджет</string>
     <string name="error_opening_uri">Ошибка открытия URL: Ссылка скопирована в буфер обмена.</string>
@@ -158,14 +157,11 @@
     <string name="action_save">Сохранить</string>
     <string name="settings_visible">Отображается</string>
     <string name="settings_not_visible">Не отображается</string>
-    <string name="support_translations_title">Помочь с переводом</string>
-    <string name="support_translations_subtitle">Открыть GitHub</string>
-    <string name="support_website_title">Ознакомиться с моими другими проектами</string>
+<string name="support_website_title">Ознакомиться с моими другими проектами</string>
     <string name="support_website_subtitle">Тот же разработчик, множество возможностей</string>
     <string name="error">Упс, что-то пошло не так!</string>
     <string name="settings_theme_title">Тема</string>
-    <string name="support_main_subtitle">Кофе — это топливо разработчиков</string>
-    <string name="settings_subtitle_dark_theme_light">Светлая</string>
+<string name="settings_subtitle_dark_theme_light">Светлая</string>
     <string name="settings_subtitle_dark_theme_dark">Тёмная</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">Установлено энергосбережением</string>
     <string name="settings_subtitle_dark_theme_follow_system">Использовать системную тему системной теме</string>
@@ -174,9 +170,7 @@
     <string name="settings_app_version_title">Версия приложения</string>
     <string name="settings_title_show_wallpaper">Показывать обои</string>
     <string name="support_refresh_widget_subtitle">Принудительно перезагрузить виджет</string>
-    <string name="settings_feedback_subtitle">Это проект с открытым исходным кодом, не ограничивайте себя, если хотите помочь.</string>
-    <string name="settings_feedback_title">Отзывы и запрос функций</string>
-    <string name="xiaomi_warning_title">Устройства Xiaomi</string>
+<string name="xiaomi_warning_title">Устройства Xiaomi</string>
     <string name="xiaomi_warning_message">Предоставьте разрешение для отображения всплывающих уведомлений в фоновом режиме в разделе "Прочие разрешения" настроек. Иначе вы не сможете открывать приложения по нажатию на виджет.</string>
     <string name="action_ignore">Проигнорировать</string>
     <string name="action_grant_permission">Предоставьте разрешения</string>
@@ -189,15 +183,7 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Выберите приложение</string>
-    <string name="support_main_title">Поддержать разработчика</string>
-    <string name="thanks">Спасибо, что поддерживаете меня!</string>
-    <string name="donation_coffee">Капучино</string>
-    <string name="donation_donuts">Пара глазированных пончиков</string>
-    <string name="donation_dinner">Ужин в Ginza Project</string>
-    <string name="donation_breakfast">Скромный завтрак</string>
-    <string name="donation_lunch">Хороший обед</string>
     <string name="action_show_widget_preview">Показать превью виджета</string>
-    <string name="support_dev_subtitle">Этот проект разрабатывает один человек,\nспасибо за поддержку</string>
-    <string name="settings_title_integrations">Интеграции</string>
+<string name="settings_title_integrations">Интеграции</string>
     <string name="label_count_installed_integrations">%d установленные интеграции</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Another Widget</string>
+    <string name="app_name" translatable="false">At A Glance Widget</string>
     <string name="add_widget">Dodaj Widget</string>
 
     <!-- Display -->
@@ -173,7 +173,7 @@
     <string name="weather_provider_error_generic">Coś poszło nie tak, sprawdź konfigurację dostawcy pogody.</string>
     <string name="api_key_required_message">Wymagane konto</string>
     <string name="us_only_message">Tylko USA</string>
-    <string name="celsius_only_message">Tylko jednostki metryczne</string>
+    <string name="celsius_only_message">Dane w °C; jednostka konwertowana automatycznie</string>
     <string name="weather_select_a_provider">Wybierz dostawcę</string>
     <string name="weather_provider_activity_subtitle">Wybierz dostawcę pogody z listy.\nNiektóre mogą wymagać darmowego konta,\nale zazwyczaj są dokładniejsze.</string>
 
@@ -212,7 +212,7 @@
     <string name="description_show_glance_visible">Usłuja włączona</string>
     <string name="description_show_glance_not_visible">Usługa wyłączona</string>
     <string name="settings_sort_glance_providers_title">Priorytet wyświetlania</string>
-    <string name="settings_sort_glance_providers_subtitle">Zmień priorytet źródeł danych sortując tą listę (przeciągnij i upuść).</string>
+    <string name="settings_sort_glance_providers_subtitle">Dotknij karty dostawcy, aby ją skonfigurować. Przeciągnij uchwyty, aby zmienić priorytet źródeł danych.</string>
     <string name="settings_custom_notes_title">Niestandardowe notatki</string>
     <string name="settings_daily_steps_title">Fitness</string>
     <string name="daily_steps_counter">%d kroków</string>
@@ -280,8 +280,7 @@
     <!-- Settings -->
     <string name="action_share">Udostępnij</string>
     <string name="action_rate">Oceń aplikację</string>
-    <string name="action_support">Wspomóż mnie</string>
-    <string name="action_feedback">Feedback</string>
+<string name="action_feedback">Feedback</string>
     <string name="action_about">O aplikacji</string>
     <string name="action_refresh_widget">Odśwież widget</string>
     <string name="toolbar_transition_name" translatable="false">toolbar</string>
@@ -292,14 +291,11 @@
     <string name="action_save">Zapisz</string>
     <string name="settings_visible">Widoczne</string>
     <string name="settings_not_visible">Ukryte</string>
-    <string name="support_translations_title">Pomóż przetłumaczyć aplikację</string>
-    <string name="support_translations_subtitle">Otwórz pull request na GitHub</string>
-    <string name="support_website_title">Sprawdź moje inne projekty</string>
+<string name="support_website_title">Sprawdź moje inne projekty</string>
     <string name="support_website_subtitle">Ten sam developer, dużo możliwości</string>
     <string name="error">Ooops, coś poszło nie tak!</string>
     <string name="settings_theme_title">Motyw</string>
-    <string name="support_main_subtitle">Deweloperzy zawsze potrzebują dużo kawy</string>
-    <string name="settings_subtitle_dark_theme_light">Jasny</string>
+<string name="settings_subtitle_dark_theme_light">Jasny</string>
     <string name="settings_subtitle_dark_theme_dark">Ciemny</string>
     <string name="settings_subtitle_dark_theme_by_battery_saver">Zgodnie z oszczędzaniem bateriiSet by battery saver</string>
     <string name="settings_subtitle_dark_theme_follow_system">Podążaj za systemem</string>
@@ -308,9 +304,7 @@
     <string name="settings_app_version_title">Wersja aplikacji</string>
     <string name="settings_title_show_wallpaper">Pokaż tapetę</string>
     <string name="support_refresh_widget_subtitle">Wymuś zresetowanie usługi widgetu</string>
-    <string name="settings_feedback_subtitle">Zapraszam do pomocy w naszym projekcie!</string>
-    <string name="settings_feedback_title">Opinia i pomysły na funkcje</string>
-    <string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
+<string name="xiaomi_manufacturer" translatable="false">xiaomi</string>
     <string name="xiaomi_warning_title">Urządzenia Xiaomi</string>
     <string name="xiaomi_warning_message">Włącz uprawnienie aby wyświetlać pop-upu w tle ("Inne Ustawienia" w ustawieniach aplikacji). Inaczej nie będziesz mógł otworzyć aplikacji klikając w widget.</string>
     <string name="action_ignore">Ignoruj</string>
@@ -328,16 +322,8 @@
 
     <!-- Activities -->
     <string name="action_choose_application">Wybierz aplikację</string>
-    <string name="support_main_title">Wspomóż dewelopera</string>
-    <string name="thanks">Dziękuję za wsparcie!</string>
-    <string name="donation_coffee">Włoska kawa</string>
-    <string name="donation_donuts">Kilka glazurowanych pączków</string>
-    <string name="donation_dinner">Droga kolacja</string>
-    <string name="donation_breakfast">Angielskie śniadanie</string>
-    <string name="donation_lunch">Szybki lunch</string>
     <string name="action_show_widget_preview">Pokaż podgląd widgetu</string>
-    <string name="support_dev_subtitle">To jest projekt jednego dewelopera,\nwięc dziękuję za wsparcie!</string>
-    <string name="settings_title_integrations">Integracje</string>
+<string name="settings_title_integrations">Integracje</string>
     <string name="label_count_installed_integrations">%d zainstalowanych integracji</string>
     <string name="nothing">Nic</string>
     <string name="action_dismiss">Odrzuć</string>

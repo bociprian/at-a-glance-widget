@@ -5,14 +5,14 @@ import retrofit2.http.*
 
 object ApiServices {
     interface WeatherGovApiService {
-        @Headers("User-Agent: (Another Widget, tommaso.berlose@gmail.com)")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("points/{latitude},{longitude}")
         suspend fun getGridPoints(
             @Path("latitude") latitude: String,
             @Path("longitude") longitude: String
         ): NetworkResponse<HashMap<String, Any>, HashMap<String, Any>>
 
-        @Headers("User-Agent: (Another Widget, tommaso.berlose@gmail.com)")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("gridpoints/{gridId}/{gridX},{gridY}/forecast")
         suspend fun getWeather(
             @Path("gridId") gridId: String,
@@ -64,12 +64,43 @@ object ApiServices {
     }
 
     interface YrService {
-        @Headers("User-Agent: AnotherWidget")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("compact.json")
         suspend fun getWeather(
             @Query("lat") lat: String,
             @Query("lon") lon: String,
         ): NetworkResponse<HashMap<String, Any>, HashMap<String, Any>>
+    }
+
+    interface BrightSkyService {
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
+        @GET("weather")
+        suspend fun getForecast(
+            @Query("lat") latitude: Double,
+            @Query("lon") longitude: Double,
+            @Query("date") date: String
+        ): NetworkResponse<BrightSkyResponse, HashMap<String, Any>>
+    }
+
+    interface OpenMeteoService {
+        @GET("v1/forecast")
+        suspend fun getPrecipitationForecast(
+            @Query("latitude") latitude: Double,
+            @Query("longitude") longitude: Double,
+            @Query("minutely_15") minutely15: String = "precipitation,snowfall",
+            @Query("hourly") hourly: String = "rain,snowfall,precipitation",
+            @Query("forecast_days") forecastDays: Int = 2,
+            @Query("timezone") timezone: String = "auto",
+        ): NetworkResponse<OpenMeteoResponse, HashMap<String, Any>>
+
+        @GET("v1/forecast")
+        suspend fun getCurrentWeather(
+            @Query("latitude") latitude: Double,
+            @Query("longitude") longitude: Double,
+            @Query("current") current: String = "temperature_2m,weather_code,is_day",
+            @Query("temperature_unit") temperatureUnit: String,
+            @Query("timezone") timezone: String = "auto",
+        ): NetworkResponse<OpenMeteoResponse, HashMap<String, Any>>
     }
 
     interface TimeZonesService {
