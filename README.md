@@ -2,6 +2,8 @@
 
 A community-maintained continuation of [Another Widget](https://github.com/tommasoberlose/another-widget), the open-source Android home-screen widget originally created by Tommaso Berlose. This fork modernizes the build and continues development while preserving the original widget's customizable, glanceable design. It is not affiliated with Google or the Pixel At a Glance feature.
 
+![At A Glance Widget on the Android home screen, cropped to focus on the widget](docs/images/at-a-glance-widget-home.jpg)
+
 ## Features
 
 - Date, time, weather, and upcoming calendar events.
