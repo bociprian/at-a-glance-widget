@@ -95,7 +95,7 @@ class MainWidget : AppWidgetProvider() {
                     context,
                     appWidgetId,
                     IntentHelper.getWidgetUpdateIntent(context),
-                    PendingIntent.FLAG_UPDATE_CURRENT
+                    (PendingIntent.FLAG_UPDATE_CURRENT) or PendingIntent.FLAG_IMMUTABLE
                 )
             )
             views.setOnClickPendingIntent(
@@ -104,7 +104,7 @@ class MainWidget : AppWidgetProvider() {
                     context,
                     appWidgetId,
                     IntentHelper.getCalendarIntent(context),
-                    PendingIntent.FLAG_UPDATE_CURRENT
+                    (PendingIntent.FLAG_UPDATE_CURRENT) or PendingIntent.FLAG_IMMUTABLE
                 )
             )
             return ClockWidget(context).updateClockView(views, appWidgetId)

@@ -4,6 +4,10 @@ A community-maintained continuation of [Another Widget](https://github.com/tomma
 
 ![At A Glance Widget on the Android home screen, cropped to focus on the widget](docs/images/at-a-glance-widget-home.jpg)
 
+## Download
+
+Download the ready-to-install APK from [GitHub Releases](https://github.com/nascentt/at-a-glance-widget/releases/latest). Requires Android 6.0 (API 23) or newer.
+
 ## Features
 
 - Date, time, weather, and upcoming calendar events.

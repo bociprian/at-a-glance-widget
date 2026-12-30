@@ -200,6 +200,15 @@
     <string name="weather_provider_error_generic">Something went wrong, check the weather provider config.</string>
     <string name="api_key_required_message">Account required</string>
     <string name="no_account_required_message">No account needed</string>
+    <string name="api_key_title_1">Create an OpenWeather account</string>
+    <string name="api_key_subtitle_1">Register for a free OpenWeather account. It only takes a few minutes.</string>
+    <string name="api_key_title_2">Copy your API key</string>
+    <string name="api_key_subtitle_2">Find the API key menu in your account settings and copy the default key.</string>
+    <string name="api_key_title_3">Enter the API key in the app</string>
+    <string name="api_key_subtitle_3">Paste your key in the field below and save. Weather will appear once the key is active.</string>
+    <string name="action_open_provider">Go to OpenWeatherMap.com</string>
+    <string name="api_key_info_all_set">API key activation may take up to 10 minutes. Weather will update as soon as data is available.</string>
+    <string name="next_alarm_warning">The next alarm appears to be incorrect.\nIt was set for %s.</string>
     <string name="us_only_message">USA Only</string>
     <string name="celsius_only_message">Celsius data; unit converted automatically</string>
     <string name="weather_select_a_provider">Select a provider</string>
