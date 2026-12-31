@@ -93,8 +93,9 @@ object WidgetHelper {
         dateLayout.orientation = if (separate) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         if (!aligned) {
             val dateParams = date.layoutParams as LinearLayout.LayoutParams
-            dateParams.width = if (separate) LinearLayout.LayoutParams.MATCH_PARENT else 0
-            dateParams.weight = if (separate) 0f else 1f
+            // Only as wide as the text, so the weather stays next to the date.
+            dateParams.width = if (separate) LinearLayout.LayoutParams.MATCH_PARENT else LinearLayout.LayoutParams.WRAP_CONTENT
+            dateParams.weight = 0f
             date.layoutParams = dateParams
         }
         val weatherParams = weatherLine.layoutParams as LinearLayout.LayoutParams

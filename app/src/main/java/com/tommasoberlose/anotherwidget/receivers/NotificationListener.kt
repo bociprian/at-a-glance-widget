@@ -1,5 +1,6 @@
 package com.tommasoberlose.anotherwidget.receivers
 
+import com.tommasoberlose.anotherwidget.utils.setExactIfAllowed
 import android.app.*
 import android.content.Context
 import android.content.Intent
@@ -79,7 +80,7 @@ class NotificationListener : NotificationListenerService() {
             cancel(PendingIntent.getBroadcast(context, 28943, intent, PendingIntent.FLAG_IMMUTABLE))
             val timeoutPref = Constants.GlanceNotificationTimer.fromInt(Preferences.hideNotificationAfter)
             if (timeoutPref != Constants.GlanceNotificationTimer.WHEN_DISMISSED) {
-                setExact(
+                setExactIfAllowed(
                     AlarmManager.RTC,
                     Calendar.getInstance().timeInMillis + when (timeoutPref) {
                         Constants.GlanceNotificationTimer.HALF_MINUTE -> 30 * 1000

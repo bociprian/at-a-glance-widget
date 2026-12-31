@@ -1,5 +1,6 @@
 package com.tommasoberlose.anotherwidget.helpers
 
+import com.tommasoberlose.anotherwidget.utils.setExactIfAllowed
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -45,7 +46,7 @@ object AlarmHelper {
                 action = Actions.ACTION_ALARM_UPDATE
             }
             cancel(PendingIntent.getBroadcast(context, ALARM_UPDATE_ID, intent, PendingIntent.FLAG_IMMUTABLE))
-            setExact(
+            setExactIfAllowed(
                 AlarmManager.RTC,
                 trigger,
                 PendingIntent.getBroadcast(

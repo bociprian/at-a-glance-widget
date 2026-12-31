@@ -1,6 +1,11 @@
 package com.tommasoberlose.anotherwidget.ui.fragments.tabs
 
 import android.Manifest
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import com.tommasoberlose.anotherwidget.helpers.BackupHelper
+import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -39,6 +44,21 @@ class PreferencesFragment : Fragment() {
 
     private lateinit var viewModel: MainViewModel
     private lateinit var binding: FragmentPreferencesBinding
+
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val result = runCatching { BackupHelper.export(requireContext(), uri) }
+            showMessage(if (result.isSuccess) R.string.backup_saved else R.string.backup_failed)
+        }
+    }
+
+    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val result = runCatching { BackupHelper.restore(requireContext(), uri) }
+            showMessage(if (result.isSuccess) R.string.restore_done else R.string.restore_failed)
+            if (result.isSuccess) applyRestoredSettings()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -105,7 +125,34 @@ class PreferencesFragment : Fragment() {
         }
     }
 
+    private fun showMessage(message: Int) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun applyRestoredSettings() {
+        val context = requireContext().applicationContext
+        if (Preferences.showWeather) {
+            WeatherReceiver.setUpdates(context)
+            viewLifecycleOwner.lifecycleScope.launch { WeatherHelper.updateWeather(context) }
+        } else {
+            WeatherReceiver.removeUpdates(context)
+        }
+        MainWidget.updateWidget(context)
+        AppCompatDelegate.setDefaultNightMode(Preferences.darkThemePreference)
+        requireActivity().recreate()
+    }
+
     private fun setupListener() {
+
+        binding.actionBackup.setOnSingleClickListener {
+            val time = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+            createBackup.launch("widget-settings_$time.json")
+        }
+
+        binding.actionRestore.setOnSingleClickListener {
+            // Some file managers do not label .json files as JSON.
+            openBackup.launch(arrayOf("*/*"))
+        }
 
         binding.actionTypography.setOnSingleClickListener {
             Navigation.findNavController(it).navigate(R.id.action_tabSelectorFragment_to_typographyTabFragment)

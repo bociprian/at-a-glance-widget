@@ -1,5 +1,6 @@
 package com.tommasoberlose.anotherwidget.receivers
 
+import com.tommasoberlose.anotherwidget.utils.setExactIfAllowed
 import android.Manifest
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -165,7 +166,7 @@ class ActivityDetectionReceiver : BroadcastReceiver() {
         private fun setTimeout(context: Context) {
             with(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager) {
                 cancel(PendingIntent.getBroadcast(context, 5, Intent(context, ActivityDetectionReceiver::class.java), PendingIntent.FLAG_IMMUTABLE))
-                setExact(
+                setExactIfAllowed(
                     AlarmManager.RTC,
                     Calendar.getInstance().timeInMillis + 5 * 60 * 1000,
                     PendingIntent.getBroadcast(

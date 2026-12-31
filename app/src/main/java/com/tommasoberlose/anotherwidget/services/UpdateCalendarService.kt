@@ -35,13 +35,18 @@ class UpdateCalendarService : Service() {
     companion object {
         const val CALENDAR_SYNC_NOTIFICATION_ID = 28468
         fun enqueueWork(context: Context) {
-            ContextCompat.startForegroundService(context, Intent(context, UpdateCalendarService::class.java))
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, UpdateCalendarService::class.java))
+            } catch (e: Exception) {
+                // Android does not always allow this from the background.
+                android.util.Log.w("UpdateCalendarService", "Could not start the service", e)
+            }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        startForeground(CALENDAR_SYNC_NOTIFICATION_ID, getCalendarSyncNotification())
+        goForeground()
     }
 
     private var job: Job? = null
@@ -51,7 +56,10 @@ class UpdateCalendarService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(CALENDAR_SYNC_NOTIFICATION_ID, getCalendarSyncNotification())
+        if (!goForeground()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         job?.cancel()
         job = GlobalScope.launch(Dispatchers.IO) {
 
@@ -183,7 +191,15 @@ class UpdateCalendarService : Service() {
             stopSelf()
         }
 
-        return START_STICKY
+        return START_NOT_STICKY
+    }
+
+    private fun goForeground(): Boolean = try {
+        startForeground(CALENDAR_SYNC_NOTIFICATION_ID, getCalendarSyncNotification())
+        true
+    } catch (e: Exception) {
+        android.util.Log.w("UpdateCalendarService", "Could not run in the foreground", e)
+        false
     }
 
     override fun onDestroy() {

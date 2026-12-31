@@ -1,5 +1,6 @@
 package com.tommasoberlose.anotherwidget.receivers
 
+import com.tommasoberlose.anotherwidget.utils.setExactAndAllowWhileIdleIfAllowed
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -62,7 +63,7 @@ class WeatherReceiver : BroadcastReceiver() {
             if (Preferences.showWeather) {
                 listOf(10, 20, 30).forEach {
                     with(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager) {
-                        setExactAndAllowWhileIdle(
+                        setExactAndAllowWhileIdleIfAllowed(
                             AlarmManager.RTC,
                             it * MINUTE,
                             PendingIntent.getBroadcast(context, it, Intent(context, WeatherReceiver::class.java).apply { action = Actions.ACTION_WEATHER_UPDATE }, PendingIntent.FLAG_IMMUTABLE)

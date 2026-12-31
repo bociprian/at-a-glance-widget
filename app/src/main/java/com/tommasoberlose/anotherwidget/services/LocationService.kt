@@ -30,11 +30,14 @@ class LocationService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startForeground(LOCATION_ACCESS_NOTIFICATION_ID, getLocationAccessNotification())
+        goForeground()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(LOCATION_ACCESS_NOTIFICATION_ID, getLocationAccessNotification())
+        if (!goForeground()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         job?.cancel()
         job = GlobalScope.launch(Dispatchers.IO) {
             if (ActivityCompat.checkSelfPermission(
@@ -72,7 +75,15 @@ class LocationService : Service() {
                 stopSelf()
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
+    }
+
+    private fun goForeground(): Boolean = try {
+        startForeground(LOCATION_ACCESS_NOTIFICATION_ID, getLocationAccessNotification())
+        true
+    } catch (e: Exception) {
+        android.util.Log.w("LocationService", "Could not run in the foreground", e)
+        false
     }
 
     override fun onDestroy() {
@@ -86,7 +97,12 @@ class LocationService : Service() {
 
         @JvmStatic
         fun requestNewLocation(context: Context) {
-            ContextCompat.startForegroundService(context, Intent(context, LocationService::class.java))
+            try {
+                ContextCompat.startForegroundService(context, Intent(context, LocationService::class.java))
+            } catch (e: Exception) {
+                // Android does not always allow this from the background.
+                android.util.Log.w("LocationService", "Could not start the service", e)
+            }
         }
     }
 
