@@ -18,9 +18,6 @@ import com.tommasoberlose.anotherwidget.helpers.WeatherAlertHelper
 import com.tommasoberlose.anotherwidget.network.repository.*
 import com.tommasoberlose.anotherwidget.ui.fragments.MainFragment
 import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import java.lang.Exception
 import java.text.SimpleDateFormat
@@ -34,9 +31,8 @@ class WeatherNetworkApi(val context: Context) {
         Preferences.weatherProviderError = "-"
         Preferences.weatherProviderLocationError = ""
 
-        if (Preferences.showWeatherAlerts && Preferences.showWeather && Preferences.customLocationLat.isNotBlank() && Preferences.customLocationLon.isNotBlank()) {
-            CoroutineScope(Dispatchers.IO).launch { updatePrecipitationAlert(context.applicationContext) }
-        } else {
+        val wantsAlert = Preferences.showWeatherAlerts && Preferences.showWeather && Preferences.customLocationLat.isNotBlank() && Preferences.customLocationLon.isNotBlank()
+        if (!wantsAlert) {
             Preferences.weatherPrecipitationType = ""
             Preferences.weatherPrecipitationMinutes = -1
         }
@@ -63,6 +59,8 @@ class WeatherNetworkApi(val context: Context) {
 
             EventBus.getDefault().post(MainFragment.UpdateUiMessageEvent())
         }
+
+        if (wantsAlert) updatePrecipitationAlert(context.applicationContext)
     }
 
     private fun useOpenWeatherMap(context: Context) {

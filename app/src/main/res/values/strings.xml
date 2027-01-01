@@ -408,4 +408,12 @@
     <string name="backup_failed">Could not save the backup</string>
     <string name="restore_done">Settings restored. Check app permissions.</string>
     <string name="restore_failed">Could not restore. Is this a backup file?</string>
+    <string name="style_title">Widget styles</string>
+    <string name="style_subtitle">Pick a ready-made look</string>
+    <string name="style_warning">This replaces your size and layout settings. Make a backup first if you want to keep them.</string>
+    <string name="style_classic">Classic</string>
+    <string name="style_big_clock">Big clock</string>
+    <string name="style_minimal">Minimal</string>
+    <string name="style_card">Card</string>
+    <string name="style_left">Left aligned</string>
 </resources>

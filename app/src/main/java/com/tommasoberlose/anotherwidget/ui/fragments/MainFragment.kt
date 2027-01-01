@@ -114,7 +114,7 @@ class MainFragment : Fragment() {
 
     private fun subscribeUi(viewModel: MainViewModel) {
         viewModel.showWallpaper.observe(viewLifecycleOwner) {
-            if (it) {
+            if (it && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                 val wallpaper = requireActivity().getCurrentWallpaper()
                 binding.widgetBg.setImageDrawable(if (it) wallpaper else null)
                 if (wallpaper != null) {

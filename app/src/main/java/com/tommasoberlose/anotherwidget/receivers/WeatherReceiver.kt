@@ -1,18 +1,21 @@
 package com.tommasoberlose.anotherwidget.receivers
 
-import com.tommasoberlose.anotherwidget.utils.setExactAndAllowWhileIdleIfAllowed
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.tommasoberlose.anotherwidget.global.Actions
 import com.tommasoberlose.anotherwidget.global.Preferences
-import com.tommasoberlose.anotherwidget.helpers.WeatherHelper
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import java.util.*
+import com.tommasoberlose.anotherwidget.services.UpdateWeatherWorker
+import java.util.concurrent.TimeUnit
 
 
 class WeatherReceiver : BroadcastReceiver() {
@@ -25,60 +28,66 @@ class WeatherReceiver : BroadcastReceiver() {
             Intent.ACTION_LOCALE_CHANGED,
             Intent.ACTION_TIME_CHANGED -> setUpdates(context)
 
-            Actions.ACTION_WEATHER_UPDATE -> {
-                GlobalScope.launch(Dispatchers.IO) {
-                    WeatherHelper.updateWeather(context)
-                }
-            }
+            Actions.ACTION_WEATHER_UPDATE -> refreshNow(context)
         }
     }
 
     companion object {
-        private const val MINUTE = 60 * 1000L
-        fun setUpdates(context: Context) {
-            removeUpdates(context)
+        private const val PERIODIC_WORK = "weather-periodic"
+        private const val ONCE_WORK = "weather-now"
 
-            if (Preferences.showWeather) {
-                val interval = MINUTE * when (Preferences.weatherRefreshPeriod) {
-                    0 -> 30
-                    1 -> 60
-                    2 -> 60L * 3
-                    3 -> 60L * 6
-                    4 -> 60L * 12
-                    5 -> 60L * 24
-                    else -> 60
-                }
-                with(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager) {
-                    setRepeating(
-                        AlarmManager.RTC,
-                        Calendar.getInstance().timeInMillis,
-                        interval,
-                        PendingIntent.getBroadcast(context, 0, Intent(context, WeatherReceiver::class.java).apply { action = Actions.ACTION_WEATHER_UPDATE }, PendingIntent.FLAG_IMMUTABLE)
-                    )
-                }
+        private val networkRequired
+            get() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+        fun setUpdates(context: Context) {
+            if (!Preferences.showWeather) {
+                removeUpdates(context)
+                return
             }
+            cancelOldAlarms(context)
+
+            val minutes = when (Preferences.weatherRefreshPeriod) {
+                0 -> 30L
+                1 -> 60L
+                2 -> 60L * 3
+                3 -> 60L * 6
+                4 -> 60L * 12
+                5 -> 60L * 24
+                else -> 60L
+            }
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                PERIODIC_WORK,
+                ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<UpdateWeatherWorker>(minutes, TimeUnit.MINUTES)
+                    .setConstraints(networkRequired)
+                    .build()
+            )
+            refreshNow(context)
         }
 
-        fun setOneTimeUpdate(context: Context) {
-            if (Preferences.showWeather) {
-                listOf(10, 20, 30).forEach {
-                    with(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager) {
-                        setExactAndAllowWhileIdleIfAllowed(
-                            AlarmManager.RTC,
-                            it * MINUTE,
-                            PendingIntent.getBroadcast(context, it, Intent(context, WeatherReceiver::class.java).apply { action = Actions.ACTION_WEATHER_UPDATE }, PendingIntent.FLAG_IMMUTABLE)
-                        )
-                    }
-                }
-            }
+        fun refreshNow(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                ONCE_WORK,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<UpdateWeatherWorker>()
+                    .setConstraints(networkRequired)
+                    .build()
+            )
         }
 
         fun removeUpdates(context: Context) {
-            with(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager) {
-                cancel(PendingIntent.getBroadcast(context, 0, Intent(context, WeatherReceiver::class.java).apply { action = Actions.ACTION_WEATHER_UPDATE }, PendingIntent.FLAG_IMMUTABLE))
-                listOf(10, 20, 30).forEach {
-                    cancel(PendingIntent.getBroadcast(context, it, Intent(context, WeatherReceiver::class.java).apply { action = Actions.ACTION_WEATHER_UPDATE }, PendingIntent.FLAG_IMMUTABLE))
-                }
+            cancelOldAlarms(context)
+            with(WorkManager.getInstance(context)) {
+                cancelUniqueWork(PERIODIC_WORK)
+                cancelUniqueWork(ONCE_WORK)
+            }
+        }
+
+        /** Earlier versions scheduled weather with alarms. Clear any that are still pending. */
+        private fun cancelOldAlarms(context: Context) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            listOf(0, 10, 20, 30).forEach {
+                alarmManager.cancel(PendingIntent.getBroadcast(context, it, Intent(context, WeatherReceiver::class.java).apply { action = Actions.ACTION_WEATHER_UPDATE }, PendingIntent.FLAG_IMMUTABLE))
             }
         }
     }

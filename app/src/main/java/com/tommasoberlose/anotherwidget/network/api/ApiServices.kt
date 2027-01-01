@@ -5,14 +5,14 @@ import retrofit2.http.*
 
 object ApiServices {
     interface WeatherGovApiService {
-        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/bociprian/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("points/{latitude},{longitude}")
         suspend fun getGridPoints(
             @Path("latitude") latitude: String,
             @Path("longitude") longitude: String
         ): NetworkResponse<HashMap<String, Any>, HashMap<String, Any>>
 
-        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/bociprian/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("gridpoints/{gridId}/{gridX},{gridY}/forecast")
         suspend fun getWeather(
             @Path("gridId") gridId: String,
@@ -64,7 +64,7 @@ object ApiServices {
     }
 
     interface YrService {
-        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/bociprian/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("compact.json")
         suspend fun getWeather(
             @Query("lat") lat: String,
@@ -73,7 +73,7 @@ object ApiServices {
     }
 
     interface BrightSkyService {
-        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/nascentt/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
+        @Headers("User-Agent: At-A-Glance-Widget/2.3.4 (+https://github.com/bociprian/at-a-glance-widget; package=com.nascentt.ataglancewidget)")
         @GET("weather")
         suspend fun getForecast(
             @Query("lat") latitude: Double,

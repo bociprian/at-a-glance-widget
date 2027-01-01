@@ -8,7 +8,6 @@ import com.tommasoberlose.anotherwidget.R
 import com.tommasoberlose.anotherwidget.global.Constants
 import com.tommasoberlose.anotherwidget.global.Preferences
 import com.tommasoberlose.anotherwidget.network.WeatherNetworkApi
-import com.tommasoberlose.anotherwidget.services.LocationService
 import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
 import com.tommasoberlose.anotherwidget.utils.checkGrantedPermission
 import com.tommasoberlose.anotherwidget.utils.isDarkTheme
@@ -34,12 +33,11 @@ object WeatherHelper {
 
     suspend fun updateWeather(context: Context) {
         Kotpref.init(context)
-        val networkApi = WeatherNetworkApi(context)
-        if (Preferences.customLocationAdd != "") {
-            networkApi.updateWeather()
-        } else if (context.checkGrantedPermission(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            LocationService.requestNewLocation(context)
+        if (Preferences.customLocationAdd == "") {
+            if (!context.checkGrantedPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) return
+            if (Preferences.showWeather) LocationHelper.updateDeviceLocation(context)
         }
+        WeatherNetworkApi(context).updateWeather()
     }
 
     fun removeWeather(context: Context) {

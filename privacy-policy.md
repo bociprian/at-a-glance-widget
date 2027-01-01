@@ -6,7 +6,7 @@ This policy describes the behavior of the fork of At A Glance Widget maintained 
 
 ## Information stored on your device
 
-The app stores your chosen settings and widget configuration locally. Depending on features you enable and permissions you grant, it can read calendar events, current location, media playback, notifications, alarms, and/or activity information so it can display the corresponding widget content. These inputs are used by the app on your device. Android permissions and provider settings can be changed or revoked in system settings.
+The app stores your chosen settings and widget configuration locally. Depending on features you enable and permissions you grant, it can read calendar events, approximate location, media playback, notifications, alarms, and/or activity information so it can display the corresponding widget content. These inputs are used by the app on your device. Android permissions and provider settings can be changed or revoked in system settings.
 
 ## Backup and restore
 

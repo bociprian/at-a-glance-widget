@@ -1,5 +1,6 @@
 package com.tommasoberlose.anotherwidget.ui.fragments
 
+import androidx.core.view.isVisible
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -84,6 +85,8 @@ class SettingsFragment : Fragment() {
 
         binding.showWidgetPreviewToggle.setCheckedImmediatelyNoEvent(Preferences.showPreview)
         binding.showWallpaperToggle.setCheckedImmediatelyNoEvent(Preferences.showWallpaper)
+        // Android 13 and newer do not let apps like this one read the wallpaper.
+        binding.actionShowWallpaper.isVisible = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU
 
         setupListener()
 
@@ -194,7 +197,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.actionPrivacyPolicy.setOnClickListener {
-            requireActivity().openURI("https://github.com/tommasoberlose/another-widget/blob/master/privacy-policy.md")
+            requireActivity().openURI("https://github.com/bociprian/at-a-glance-widget/blob/main/privacy-policy.md")
         }
 
         binding.actionHelpDev.setOnClickListener {

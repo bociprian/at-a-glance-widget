@@ -4,6 +4,8 @@ import android.Manifest
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import com.tommasoberlose.anotherwidget.helpers.WidgetStyles
+import com.tommasoberlose.anotherwidget.components.BottomSheetMenu
 import com.tommasoberlose.anotherwidget.helpers.BackupHelper
 import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
 import android.os.Bundle
@@ -125,6 +127,10 @@ class PreferencesFragment : Fragment() {
         }
     }
 
+    private val requestLocation = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) WeatherReceiver.setUpdates(requireContext())
+    }
+
     private fun showMessage(message: Int) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
@@ -143,6 +149,20 @@ class PreferencesFragment : Fragment() {
     }
 
     private fun setupListener() {
+
+        binding.actionStyle.setOnSingleClickListener {
+            val menu = BottomSheetMenu<WidgetStyles.Style>(
+                requireContext(),
+                header = getString(R.string.style_title),
+                message = getString(R.string.style_warning)
+            )
+            WidgetStyles.Style.values().forEach { menu.addItem(getString(it.title), it) }
+            menu.addOnSelectItemListener { style ->
+                WidgetStyles.apply(style)
+                binding.showClockSwitch.setCheckedNoEvent(style.showClock)
+                MainWidget.updateWidget(requireContext())
+            }.show()
+        }
 
         binding.actionBackup.setOnSingleClickListener {
             val time = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
@@ -181,6 +201,9 @@ class PreferencesFragment : Fragment() {
         binding.showWeatherSwitch.setOnCheckedChangeListener { _, enabled: Boolean ->
             Preferences.showWeather = enabled
             if (enabled) {
+                if (Preferences.customLocationAdd == "" && !requireContext().checkGrantedPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                    requestLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                }
                 WeatherReceiver.setUpdates(requireContext())
                 viewLifecycleOwner.lifecycleScope.launch {
                     WeatherHelper.updateWeather(requireContext())
