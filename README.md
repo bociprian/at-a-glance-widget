@@ -6,8 +6,12 @@ This is a fork of [nascentt/at-a-glance-widget](https://github.com/nascentt/at-a
 
 ## What this fork changes
 
+- **Widget styles:** five ready-made looks (Classic, Big clock, Minimal, Card, Left aligned).
+- Weather and calendar updates run through Android's WorkManager, with no sync notifications.
+- Far fewer widget redraws before calendar events, to save battery.
+- Only approximate location is requested. Weather works without an API key.
 - **Back up and restore settings** to a file, with the date and time in its name. API keys and cached data are left out. A custom location is included.
-- Fixes for crashes related to background services and exact alarms on recent Android versions.
+- Fixes for crashes related to exact alarms on recent Android versions.
 - Back gesture returns to the previous screen instead of closing the app.
 - Tighter spacing between the clock, date and weather.
 - Updated Realm library for devices with 16 KB memory pages.
