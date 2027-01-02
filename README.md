@@ -40,7 +40,7 @@ Open the project in a recent Android Studio, or build from the project folder wi
 ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
 ```
 
-The application ID is `com.nascentt.ataglancewidget`, the same as the fork this is based on. It can be installed alongside the original Another Widget.
+The application ID is `com.bociprian.ataglancewidget`. It can be installed alongside the original Another Widget and the fork this is based on.
 
 Optional API configuration belongs in the ignored `apikey.properties` file. Searching Google Fonts needs `GOOGLE_API_KEY="your_key"` there, with the Web Fonts Developer API enabled. Never commit API keys, signing keys or local build artifacts.
 

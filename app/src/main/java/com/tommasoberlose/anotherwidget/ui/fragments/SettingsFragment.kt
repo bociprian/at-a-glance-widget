@@ -185,7 +185,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.actionTranslate.setOnClickListener {
-            requireActivity().openURI("https://github.com/nascentt/at-a-glance-widget/tree/main/app/src/main/res")
+            requireActivity().openURI("https://github.com/bociprian/at-a-glance-widget/tree/main/app/src/main/res")
         }
 
         binding.actionWebsite.setOnClickListener {
@@ -193,7 +193,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.actionFeedback.setOnClickListener {
-            requireActivity().openURI("https://github.com/nascentt/at-a-glance-widget/issues")
+            requireActivity().openURI("https://github.com/bociprian/at-a-glance-widget/issues")
         }
 
         binding.actionPrivacyPolicy.setOnClickListener {

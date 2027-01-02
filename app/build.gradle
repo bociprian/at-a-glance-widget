@@ -15,11 +15,11 @@ android {
     buildToolsVersion '37.0.0'
 
     defaultConfig {
-        applicationId 'com.nascentt.ataglancewidget'
+        applicationId 'com.bociprian.ataglancewidget'
         minSdkVersion 23
         targetSdkVersion 37
-        versionCode 143
-        versionName '2.5.0'
+        versionCode 144
+        versionName '2.5.1'
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField('String', 'GOOGLE_API_KEY', apikeyProperties.getProperty('GOOGLE_API_KEY', '""'))

@@ -28,7 +28,7 @@ object IntentHelper {
 
     fun getWidgetUpdateIntent(context: Context): Intent =
         Intent(context, WidgetRefreshReceiver::class.java).apply {
-            action = "com.nascentt.ataglancewidget.action.REFRESH_WIDGET"
+            action = "com.bociprian.ataglancewidget.action.REFRESH_WIDGET"
         }
 
     private fun getWidgetRefreshIntent(context: Context): Intent {
