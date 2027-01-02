@@ -24,6 +24,7 @@ import com.tommasoberlose.anotherwidget.ui.widgets.MainWidget
 import com.tommasoberlose.anotherwidget.utils.checkGrantedPermission
 import java.util.*
 import java.util.concurrent.TimeUnit
+import android.annotation.SuppressLint
 
 
 class ActivityDetectionReceiver : BroadcastReceiver() {
@@ -99,26 +100,25 @@ class ActivityDetectionReceiver : BroadcastReceiver() {
             }
         }
 
+        @SuppressLint("MissingPermission")
         fun unregisterFence(context: Context) {
-            val task = ActivityRecognition.getClient(context)
-                .removeActivityTransitionUpdates(
-                    PendingIntent.getBroadcast(
-                        context,
-                        2,
-                        Intent(context, ActivityDetectionReceiver::class.java),
-                        PendingIntent.FLAG_MUTABLE
-                    )
+            try {
+                val pendingIntent = PendingIntent.getBroadcast(
+                    context,
+                    2,
+                    Intent(context, ActivityDetectionReceiver::class.java),
+                    PendingIntent.FLAG_MUTABLE
                 )
 
-            task.addOnCompleteListener {
-                if (it.isSuccessful) {
-                    PendingIntent.getBroadcast(
-                        context,
-                        2,
-                        Intent(context, ActivityDetectionReceiver::class.java),
-                        PendingIntent.FLAG_MUTABLE
-                    ).cancel()
-                }
+                ActivityRecognition.getClient(context)
+                    .removeActivityTransitionUpdates(pendingIntent)
+                    .addOnCompleteListener {
+                        if (it.isSuccessful) {
+                            pendingIntent.cancel()
+                        }
+                    }
+            } catch (e: SecurityException) {
+                e.printStackTrace()
             }
         }
 

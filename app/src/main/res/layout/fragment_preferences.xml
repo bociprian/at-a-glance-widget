@@ -410,70 +410,119 @@
                 android:id="@+id/action_style"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
-                android:paddingStart="72dp"
-                android:paddingEnd="20dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?android:attr/selectableItemBackground">
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/round_style"
+                    app:tint="@color/colorPrimaryText"/>
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    style="@style/AnotherWidget.Settings.Title"
-                    android:text="@string/style_title"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/AnotherWidget.Settings.Subtitle"
-                    android:text="@string/style_subtitle"/>
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/AnotherWidget.Settings.Title"
+                        android:text="@string/style_title"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/AnotherWidget.Settings.Subtitle"
+                        android:text="@string/style_subtitle"/>
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/action_backup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
-                android:paddingStart="72dp"
-                android:paddingEnd="20dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?android:attr/selectableItemBackground">
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/round_publish"
+                    app:tint="@color/colorPrimaryText"/>
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    style="@style/AnotherWidget.Settings.Title"
-                    android:text="@string/backup_title"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/AnotherWidget.Settings.Subtitle"
-                    android:text="@string/backup_subtitle"/>
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/AnotherWidget.Settings.Title"
+                        android:text="@string/backup_title"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/AnotherWidget.Settings.Subtitle"
+                        android:text="@string/backup_subtitle"/>
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/action_restore"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
-                android:paddingStart="72dp"
-                android:paddingEnd="20dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:background="?android:attr/selectableItemBackground">
-                <TextView
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:padding="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/round_arrow_circle_down_24"
+                    app:tint="@color/colorPrimaryText"/>
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    style="@style/AnotherWidget.Settings.Title"
-                    android:text="@string/restore_title"/>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/AnotherWidget.Settings.Subtitle"
-                    android:text="@string/restore_subtitle"/>
+                    android:layout_weight="1"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/AnotherWidget.Settings.Title"
+                        android:text="@string/restore_title"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/AnotherWidget.Settings.Subtitle"
+                        android:text="@string/restore_subtitle"/>
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </com.tommasoberlose.anotherwidget.components.FixedFocusScrollView>

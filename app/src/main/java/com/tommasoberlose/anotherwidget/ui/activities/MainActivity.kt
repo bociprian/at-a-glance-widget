@@ -7,7 +7,10 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.tommasoberlose.anotherwidget.helpers.CalendarHelper
+import com.tommasoberlose.anotherwidget.receivers.WeatherReceiver
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.Navigation
@@ -44,6 +47,15 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         )
     }
 
+    private val firstRunPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (checkGrantedPermission(Manifest.permission.READ_CALENDAR)) {
+            Preferences.showEvents = true
+            CalendarHelper.updateEventList(this)
+            CalendarHelper.setEventUpdatesAndroidN(this)
+        }
+        WeatherReceiver.setUpdates(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -56,6 +68,11 @@ class MainActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenceCh
         }
 
         setContentView(binding.root)
+
+        if (Preferences.firstRunPermissionsPending) {
+            Preferences.firstRunPermissionsPending = false
+            firstRunPermissions.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
     }
 
     override fun onBackPressed() {

@@ -24,11 +24,13 @@ object WidgetStyles {
         /** Opacity of the background card as two hex digits, "00" means no card. */
         val cardAlpha: String = "00",
     ) {
+        DEFAULT(R.string.style_default, showClock = true, mainSize = 20f, secondSize = 20f, clockSize = 24f),
         CLASSIC(R.string.style_classic),
         BIG_CLOCK(R.string.style_big_clock, showClock = true, mainSize = 22f, secondSize = 16f, clockSize = 46f),
         MINIMAL(R.string.style_minimal, mainSize = 20f, secondSize = 14f, dividers = false),
         CARD(R.string.style_card, mainSize = 22f, secondSize = 16f, cardAlpha = "66"),
         LEFT(R.string.style_left, showClock = true, align = Constants.WidgetAlign.LEFT, mainSize = 22f, secondSize = 16f, clockSize = 36f, weatherBelow = true),
+        RIGHT(R.string.style_right, showClock = true, align = Constants.WidgetAlign.RIGHT, mainSize = 22f, secondSize = 16f, clockSize = 36f, weatherBelow = true),
     }
 
     fun apply(style: Style) {
@@ -46,6 +48,30 @@ object WidgetStyles {
             backgroundCardAlphaDark = style.cardAlpha
             textShadow = 1
             textShadowDark = 1
+            if (style == Style.DEFAULT) {
+                dateFormat = "EEEE, MMM dd, yyyy"
+                isDateCapitalize = false
+                isDateUppercase = false
+                customFont = Constants.CUSTOM_FONT_GOOGLE_SANS
+                customFontVariant = "500"
+                weatherIconPack = Constants.WeatherIconPack.GOOGLE_NEWS.rawValue
+                showNextEventOnMultipleLines = true
+            }
+        }
+    }
+
+    /**
+     * Settings for a fresh install. Location and calendar choices are personal, so they are
+     * not part of it. Events are switched on once the calendar permission is granted.
+     */
+    fun applyFirstRunDefaults() {
+        apply(Style.DEFAULT)
+        Preferences.bulk {
+            showWeather = true
+            weatherTempUnit = "C"
+            openEventDetails = false
+            showWallpaper = false
+            firstRunPermissionsPending = true
         }
     }
 }

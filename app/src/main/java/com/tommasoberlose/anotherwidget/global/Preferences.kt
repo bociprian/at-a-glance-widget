@@ -156,6 +156,9 @@ object Preferences : KotprefModel() {
 
     var showEventsAsGlanceProvider by booleanPref(default = false)
 
+    // Set on a fresh install, until the permissions have been asked for once
+    var firstRunPermissionsPending by booleanPref(default = false)
+
     // Integrations
     var installedIntegrations by intPref(default = 0)
 }
